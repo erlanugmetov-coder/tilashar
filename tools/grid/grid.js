@@ -99,7 +99,7 @@ var RN={a_lamp2:'Фонарь горит — светло! 💡',lamp:'Фона�
  a_bush1:'Куст расцвёл! 🌺',a_bush2:'Куст посажен — зелено! 🌿'};
 try{Object.keys(RN).forEach(function(k){RESULT[k]=RN[k]})}catch(e){}
 /* жители: тот, кого Ерлан поставил рядом с постройкой, и говорит за неё */
-var PERS={erlan:1,pkeeper:1,dancer_g:1,rope_g:1,kid_b2:1,kid_b3:1,kid_b4:1,kid_b5:1,kid_g2:1,kid_g3:1,kid_g4:1,apa2:1,ata2:1,aga:1,apa:1,artist:1,ata:1,baker:1,cashier:1,cook:1,doctor:1,guard:1,guest:1,kid_boy:1,kid_girl:1,magician:1,man_taqiya:1,seller:1,sport_boy:1,sport_girl:1,taxi_driver:1,teacher:1};
+var PERS={postman:1,zookeeper:1,fruit_seller:1,bus_driver:1,erlan:1,pkeeper:1,dancer_g:1,rope_g:1,kid_b2:1,kid_b3:1,kid_b4:1,kid_b5:1,kid_g2:1,kid_g3:1,kid_g4:1,apa2:1,ata2:1,aga:1,apa:1,artist:1,ata:1,baker:1,cashier:1,cook:1,doctor:1,guard:1,guest:1,kid_boy:1,kid_girl:1,magician:1,man_taqiya:1,seller:1,sport_boy:1,sport_girl:1,taxi_driver:1,teacher:1};
 var RBIND={},RVIRT=[];
 /* кто каким голосом говорит → какие картинки людей ему подходят */
 var VIMG={m:['aga','man_taqiya','guard','guest','baker','cook','taxi_driver','magician'],w:['teacher','seller','cashier','doctor'],g:['apa'],a:['ata'],kb:['kid_boy','sport_boy'],kg:['kid_girl','sport_girl','artist']};
@@ -119,7 +119,10 @@ var YRES={ytoys:['kid_b3',232,198],ymagic:['magician',378,222],ycar:['kid_b2',70
 ;(function(){var st=document.createElement('style');st.textContent='svg.res[data-r="ytramp"]{animation:yjump 1s cubic-bezier(.3,0,.7,1) infinite}@keyframes yjump{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}.obj.built[data-t="yballs"]{transform-box:fill-box;animation:ybob 2.6s ease-in-out infinite alternate}@keyframes ybob{from{transform:translateY(0)}to{transform:translateY(-4px)}}svg.res[data-r=\"pdance\"]{transform-box:fill-box;transform-origin:50% 100%;animation:pdsw 1.6s ease-in-out infinite alternate}@keyframes pdsw{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}.cview.mv svg.res[data-r=\"pdance\"]{animation-play-state:paused}.cview.mv svg.res[data-r="ytramp"],.cview.mv .obj.built[data-t="yballs"]{animation-play-state:paused}';document.head.appendChild(st)})();
 try{RESULT.vkassa='Перрон готов! Бұл кімнің? 🚉';RESULT.vflag='Скамейка с фонарём готова! 🪑';var t1=tFind('vkassa');if(t1)t1.name='Перрон';var t2=tFind('vflag');if(t2)t2.name='Скамейка с фонарём'}catch(e){}
 try{RESULT.pwheel='Детская площадка готова! Парк готов! 🎉';var tw=tFind('pwheel');if(tw)tw.name='Детская площадка'}catch(e){}
-try{CMAN.mpool.nm='Інкәр';CMAN.mpool.girl=1}catch(e){}
+try{CMAN.mpool.nm='Інкәр';CMAN.mpool.girl=1;CMAN.mpool.lines=[['Сәлем!','привет',-1],['Мен бассейнде жүземін!','я плаваю в бассейне',-1]]}catch(e){}
+try{CMAN.post={nm:'Пошташы',th:1,hat:'cap',lines:[['Сәлем!','привет',-1],['Мен пошташымын!','я почтальон',-1]],shirt:'#2a3f7a',dx:110,dy:20,v:'m',vv:'m2'}}catch(e){}
+var ORES={post:['postman',420,330],vkiosk:['seller',275,445],vbench:['ata',233,551]};
+(function(){var L=LAY.poshta;if(!L)return;Object.keys(ORES).forEach(function(id){var t=tFind(id),r=ORES[id];if(!t||!CMAN[t.b])return;var e=null;L.items.forEach(function(it){if(!e&&it.n===r[0]&&!it.t&&!it.res&&!it._ed)e=it});if(e){e.res=id;e._ed=1;e.w=26;e.z=e.z||8;return}L.items.push({n:r[0],x:r[1],b:r[2],w:26,f:0,res:id,z:8})});L.items=L.items.filter(function(it){return !(PERS[it.n]&&!it.t&&!it.res)});})();
 var VRES={vkassa:['cashier',640,505],vbags:['kid_b4',560,740],vtrain:['kid_g3',300,740]};
 (function(){var L=LAY.vokzal;if(!L)return;Object.keys(VRES).forEach(function(id){var t=tFind(id),r=VRES[id];if(!t||!CMAN[t.b])return;var e=null;L.items.forEach(function(it){if(!e&&it.n===r[0]&&!it.t&&!it.res&&!it._ed)e=it});if(e){e.res=id;e._ed=1;e.w=26;e.z=e.z||8;return}L.items.push({n:r[0],x:r[1],b:r[2],w:26,f:0,res:id,z:8})});L.items=L.items.filter(function(it){return !(PERS[it.n]&&!it.t&&!it.res)});})();
 var SRES={kstad:['sport_boy',470,382],kgym:['sport_girl',255,772],ktaxi:['taxi_driver',525,100],kshop:['seller',299,670],kbakery:['ata',786,782]};
@@ -257,7 +260,7 @@ window.treelineHTML=function(){var T=[['tree2',44],['tree2',52],['tree2',38],['t
   return '<svg class="spr" style="left:0;top:'+top+'px;width:'+CW+'px;height:'+(yb-top+4)+'px;z-index:6" viewBox="0 '+top+' '+CW+' '+(yb-top+4)+'">'+h+'</svg>'};
 
 /* жители квартала Айны гуляют около своих зданий (CSS, легко); при движении карты — пауза */
-var WALK={vbags:[45,11,-2],vtrain:[-45,12,-5],kstad:[40,11,-2],kgym:[-35,12,-5],kshop:[30,13,-7],mlib:[40,11,-2],mbus:[-92,12,-3],mpool:[-28,12,-6],ptrack:[-70,6,-1],pbooks:[30,11,-3],pcafe:[-28,14,-7],hhome2:[-35,11,-2],hcat:[34,12,-5],hbench:[-30,13,-8],yvata:[40,11,-2],yurt:[34,13,-6],ytir:[38,10,-4],yice:[-38,12,-8],school:[-38,11,-1],hosp:[-42,13,-5],fount:[40,12,-3],studio:[30,10,-7],a_bench2:[36,14,-9]};
+var WALK={vkiosk:[36,13,-6],vbags:[45,11,-2],vtrain:[-45,12,-5],kstad:[40,11,-2],kgym:[-35,12,-5],kshop:[30,13,-7],mlib:[40,11,-2],mbus:[-92,12,-3],mpool:[-28,12,-6],ptrack:[-70,6,-1],pbooks:[30,11,-3],pcafe:[-28,14,-7],hhome2:[-35,11,-2],hcat:[34,12,-5],hbench:[-30,13,-8],yvata:[40,11,-2],yurt:[34,13,-6],ytir:[38,10,-4],yice:[-38,12,-8],school:[-38,11,-1],hosp:[-42,13,-5],fount:[40,12,-3],studio:[30,10,-7],a_bench2:[36,14,-9]};
 ;(function(){var css='.walker{animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}.walker .rf{transform-box:fill-box;transform-origin:50% 100%;animation-iteration-count:infinite;animation-timing-function:steps(1,end)}.cview.mv .walker,.cview.mv .walker *{animation-play-state:paused!important}';
   Object.keys(WALK).forEach(function(id){var dx=WALK[id][0],k='',st=8,f='';
     var at=function(p,x,y){k+=p.toFixed(1)+'%{transform:translate('+x.toFixed(1)+'px,'+y+'px)}'};
