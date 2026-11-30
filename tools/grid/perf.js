@@ -48,6 +48,8 @@ function paint(job,x,y,w,h,s){return groundImg(job.src,x,y,w,h,s).then(function(
     ctx.save();ctx.setTransform(s,0,0,s,-x*s,-y*s);ctx.transform(M.a,M.b,M.c,M.d,M.e,M.f);if(r[4]){ctx.beginPath();ctx.rect(it.x,it.y,it.w,it.h2);ctx.clip()}ctx.drawImage(im,r[0],r[1],r[2],r[3]);ctx.restore()})});
   return new Promise(function(res){c.toBlob(function(b){c.width=c.height=0;res(b?URL.createObjectURL(b):null)},'image/webp',.9)})})}
 function host(){return document.querySelector('#cworld .csvg')}
+/* v217: что выходит за край карты (ёлки над верхней дорогой) — не запекаем, остаётся живым */
+function inside(e,W,H){return e.L.every(function(it){var b=it.box;return b&&b.x1>=0&&b.y1>=0&&b.x2<=W&&b.y2<=H})}
 function tileBox(W,H,i,j){var x0=Math.round(i*W/NX),y0=Math.round(j*H/NY);return [x0,y0,Math.round((i+1)*W/NX)-x0,Math.round((j+1)*H/NY)-y0]}
 /* показать готовую запечку */
 function apply(){var h=host(),svg=h&&h.querySelector('svg'),C=cache;if(!h||!C.lo)return;
@@ -67,11 +69,12 @@ function view(){var v=document.getElementById('cview'),Z=CAM.z||1;if(!v)return [
 function bake(){var h=host(),svg=h&&h.querySelector('svg');if(!svg)return;var items=collect();if(!items)return;
   var sig=svg.outerHTML+'|'+items.map(function(e){return e.z+':'+e.L.map(ikey).join(';')}).join('|');
   var key=hash(sig),W=+svg.getAttribute('width'),H=+svg.getAttribute('height');
-  if(key===cache.key&&cache.lo){cache.items=items;cache.applied=false;items.forEach(function(e){e.L.forEach(function(it){it.box=cache.boxes[ikey(it)]})});apply();return}
+  if(key===cache.key&&cache.lo){cache.items=items;cache.applied=false;items.forEach(function(e){e.L.forEach(function(it){it.box=cache.boxes[ikey(it)]})});cache.items=items.filter(function(e){return inside(e,W,H)});apply();return}
   var my=++gen,hrefs={};items.forEach(function(e){e.L.forEach(function(it){hrefs[it.h]=1})});
   Promise.all([groundSrc(svg)].concat(Object.keys(hrefs).map(function(u){return loadImg(u).then(function(im){return [u,im]})}))).then(function(r){if(my!==gen)throw 0;
     var job={src:r[0],imgs:{},items:items},boxes={};r.slice(1).forEach(function(p){job.imgs[p[0]]=p[1]});
     items.forEach(function(e){e.L.forEach(function(it){it.box=wbox(it,job.imgs[it.h]);boxes[ikey(it)]=it.box})});
+    items=items.filter(function(e){return inside(e,W,H)});job.items=items;
     var T=[],R=view();for(var j=0;j<NY;j++)for(var i=0;i<NX;i++)T.push([i,j]);
     function dist(t){var b=tileBox(W,H,t[0],t[1]);return Math.hypot(b[0]+b[2]/2-R[0],b[1]+b[3]/2-R[1])}
     T.sort(function(a,b){return dist(a)-dist(b)});
