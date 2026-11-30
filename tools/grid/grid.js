@@ -249,7 +249,7 @@ window.treelineHTML=function(){var T=[['tree2',44],['tree2',52],['tree2',38],['t
   return '<svg class="spr" style="left:0;top:'+top+'px;width:'+CW+'px;height:'+(yb-top+4)+'px;z-index:6" viewBox="0 '+top+' '+CW+' '+(yb-top+4)+'">'+h+'</svg>'};
 
 /* жители квартала Айны гуляют около своих зданий (CSS, легко); при движении карты — пауза */
-var WALK={mbus:[-60,11,-3],mpool:[-28,12,-6],ptrack:[-70,6,-1],pbooks:[30,11,-3],pcafe:[-28,14,-7],hhome2:[-35,11,-2],hcat:[34,12,-5],hbench:[-30,13,-8],yvata:[40,11,-2],yurt:[34,13,-6],ytir:[38,10,-4],yice:[-38,12,-8],school:[-38,11,-1],hosp:[-42,13,-5],fount:[40,12,-3],studio:[30,10,-7],a_bench2:[36,14,-9]};
+var WALK={mbus:[-92,12,-3],mpool:[-28,12,-6],ptrack:[-70,6,-1],pbooks:[30,11,-3],pcafe:[-28,14,-7],hhome2:[-35,11,-2],hcat:[34,12,-5],hbench:[-30,13,-8],yvata:[40,11,-2],yurt:[34,13,-6],ytir:[38,10,-4],yice:[-38,12,-8],school:[-38,11,-1],hosp:[-42,13,-5],fount:[40,12,-3],studio:[30,10,-7],a_bench2:[36,14,-9]};
 ;(function(){var css='.walker{animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}.walker .rf{transform-box:fill-box;transform-origin:50% 100%;animation-iteration-count:infinite;animation-timing-function:steps(1,end)}.cview.mv .walker,.cview.mv .walker *{animation-play-state:paused!important}';
   Object.keys(WALK).forEach(function(id){var dx=WALK[id][0],k='',st=8,f='';
     var at=function(p,x,y){k+=p.toFixed(1)+'%{transform:translate('+x.toFixed(1)+'px,'+y+'px)}'};
