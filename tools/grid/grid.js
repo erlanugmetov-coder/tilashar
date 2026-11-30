@@ -120,7 +120,7 @@ var YRES={ytoys:['kid_b3',232,198],ymagic:['magician',378,222],ycar:['kid_b2',70
 try{RESULT.vkassa='Перрон готов! Бұл кімнің? 🚉';RESULT.vflag='Скамейка с фонарём готова! 🪑';var t1=tFind('vkassa');if(t1)t1.name='Перрон';var t2=tFind('vflag');if(t2)t2.name='Скамейка с фонарём'}catch(e){}
 try{RESULT.pwheel='Детская площадка готова! Парк готов! 🎉';var tw=tFind('pwheel');if(tw)tw.name='Детская площадка'}catch(e){}
 try{CMAN.mpool.nm='Інкәр';CMAN.mpool.girl=1;CMAN.mpool.lines=[['Сәлем!','привет',-1],['Мен бассейнде жүземін!','я плаваю в бассейне',-1]]}catch(e){}
-var BRES={bgate:['guard',668,745],bnan:['baker',250,368],bveg:['fruit_seller',425,345],balma:['apa',585,345],bfruit:['seller',690,405],bkurt:['cashier',615,185],bshay:['ata',462,182]};
+var BRES={bgate:['guard',367,500],bnan:['baker',250,368],bveg:['fruit_seller',425,345],balma:['apa',585,345],bfruit:['seller',760,405],bkurt:['cashier',615,185],bshay:['ata',462,182]};
 (function(){var L=LAY.bazar;if(!L)return;Object.keys(BRES).forEach(function(id){var t=tFind(id),r=BRES[id];if(!t||!CMAN[t.b])return;var e=null;L.items.forEach(function(it){if(!e&&it.n===r[0]&&!it.t&&!it.res&&!it._ed)e=it});if(e){e.res=id;e._ed=1;e.w=26;e.z=e.z||8;return}L.items.push({n:r[0],x:r[1],b:r[2],w:26,f:0,res:id,z:8})});L.items=L.items.filter(function(it){return !(PERS[it.n]&&!it.t&&!it.res)});})();
 try{CMAN.zgate.girl=1;CMAN.zgate.hat=null;CMAN.zgate.vv='w4'}catch(e){}
 var ZRES={zgate:['zookeeper',478,205],zfish:['kid_b2',352,262],zcamels:['kid_g2',377,412],zmonk:['kid_b3',380,566],zbears:['kid_b5',114,621],zbutter:['kid_g4',470,262],zeleph:['sport_girl',515,412],zlions:['sport_boy',515,556],zcarou:['kid_g3',727,606],ztigers:['kid_boy',525,575],zbirds:['kid_girl',375,488]};
