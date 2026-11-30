@@ -353,7 +353,9 @@ crevealPts=function(){var p=[];QS.forEach(function(qq){var q=QI[qq[0]];p.push({x
 var PH=380;
 function pano(){var w=document.getElementById('cworld');if(!w)return;var d=document.getElementById('cpano');
   if(!d){d=document.createElement('div');d.id='cpano';w.insertBefore(d,w.firstChild)}
-  d.style.cssText='position:absolute;left:0;top:-'+PH+'px;width:'+CW+'px;height:'+(PH+4)+'px;background:url('+AP+'panorama_strip.webp) 0 0/auto 100% repeat-x;pointer-events:none;z-index:0'}
+  /* v216: горы назначаем один раз (раньше — при каждом сдвиге камеры, и на телефоне небо мигало) */
+  var cs='position:absolute;left:0;top:-'+PH+'px;width:'+CW+'px;height:'+(PH+4)+'px;background:url('+AP+'panorama_strip.webp) 0 0/auto 100% repeat-x;pointer-events:none;z-index:0';
+  if(d.__cs!==cs){d.style.cssText=cs;d.__cs=cs}}
 camApply=function(){var w=document.getElementById('cworld'),v=document.getElementById('cview');if(!w||!v)return;pano();
   var vw=v.clientWidth,vh=v.clientHeight,Z=CAM.z||1;
   var lo=-(CW*Z-vw),hi=0;if(lo>hi){var m=(lo+hi)/2;lo=hi=m}CAM.x=Math.max(lo,Math.min(hi,CAM.x));
