@@ -6,10 +6,11 @@ L=[json.loads(l) for l in open('/home/claude/w/layouts.jsonl')]
 asp=json.load(open('/home/claude/w/asp.json'))
 g=open('/home/claude/w/grid.js',encoding='utf8').read().replace('__LAYOUTS__',json.dumps(L,ensure_ascii=False,separators=(',',':'))).replace('__ASP__',json.dumps(asp,separators=(',',':'))).replace('__VV__',json.dumps(json.load(open('/home/claude/w/v4/plan.json'))['VMAP'])).replace('__RS4__',json.dumps(json.load(open('/home/claude/w/v4/rsnd4.json')),ensure_ascii=False,separators=(',',':')))
 tm=open('/home/claude/w/testmenu.js',encoding='utf8').read().replace('__KEY__',key)
+pf=open('/home/claude/w/perf.js',encoding='utf8').read()
 m='window.__c.showCity=showCity;showCity();'
 i=s.rfind(m)
-s=s[:i]+g+'\n'+tm+'\n'+s[i:]
-s=s.replace("CURV='v205'","CURV='v213'")
+s=s[:i]+g+'\n'+pf+'\n'+tm+'\n'+s[i:]
+s=s.replace("CURV='v205'","CURV='v214'")
 s=s.replace('sayR(m.v,L[0])','sayR(m.vv||m.v,L[0])')
 assert s.count('ZMIN=.55')==1
 s=s.replace('ZMIN=.55','ZMIN=.25')
