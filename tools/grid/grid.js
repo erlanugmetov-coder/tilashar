@@ -120,7 +120,7 @@ var YRES={ytoys:['kid_b3',232,198],ymagic:['magician',378,222],ycar:['kid_b2',70
 try{RESULT.vkassa='Перрон готов! Бұл кімнің? 🚉';RESULT.vflag='Скамейка с фонарём готова! 🪑';var t1=tFind('vkassa');if(t1)t1.name='Перрон';var t2=tFind('vflag');if(t2)t2.name='Скамейка с фонарём'}catch(e){}
 try{RESULT.pwheel='Детская площадка готова! Парк готов! 🎉';var tw=tFind('pwheel');if(tw)tw.name='Детская площадка'}catch(e){}
 try{CMAN.mpool.nm='Інкәр';CMAN.mpool.girl=1;CMAN.mpool.lines=[['Сәлем!','привет',-1],['Мен бассейнде жүземін!','я плаваю в бассейне',-1]]}catch(e){}
-var BRES={bgate:['guard',424,527],bnan:['baker',285,385],bveg:['fruit_seller',425,357],balma:['apa',548,386],bfruit:['seller',715,402],bkurt:['cashier',633,209],bshay:['ata',462,209]};
+var BRES={bgate:['guard',470,490],bnan:['baker',285,385],bveg:['fruit_seller',425,357],balma:['apa',548,386],bfruit:['seller',715,402],bkurt:['cashier',633,209],bshay:['ata',462,209]};
 (function(){var L=LAY.bazar;if(!L)return;Object.keys(BRES).forEach(function(id){var t=tFind(id),r=BRES[id];if(!t||!CMAN[t.b])return;var e=null;L.items.forEach(function(it){if(!e&&it.n===r[0]&&!it.t&&!it.res&&!it._ed)e=it});if(e){e.res=id;e._ed=1;e.w=26;e.z=e.z||8;return}L.items.push({n:r[0],x:r[1],b:r[2],w:26,f:0,res:id,z:8})});L.items=L.items.filter(function(it){return !(PERS[it.n]&&!it.t&&!it.res)});})();
 try{CMAN.zgate.girl=1;CMAN.zgate.hat=null;CMAN.zgate.vv='w4'}catch(e){}
 var ZRES={zgate:['zookeeper',478,205],zfish:['kid_b2',352,262],zcamels:['kid_g2',377,412],zmonk:['kid_b3',380,566],zbears:['kid_b5',114,621],zbutter:['kid_g4',470,262],zeleph:['sport_girl',515,412],zlions:['sport_boy',515,556],zcarou:['kid_g3',727,606],ztigers:['kid_boy',525,575],zbirds:['kid_girl',375,488]};
@@ -261,6 +261,9 @@ window.boatsHTML=function(){var h='',wl=RIVY0+(RIVY1-RIVY0)*.62,segs=[];
 
 /* полоса деревьев вдоль шва с горами (над верхней дорогой) — разбавить */
 /* зебра на левой дороге у школы (напротив бассейна) */
+try{Object.assign(SIGNS,{b_et:['ЕТ','Ет','мясо'],b_sut:['СҮТ','Сүт','молоко'],b_bal:['БАЛ','Бал','мёд'],b_gul:['ГҮЛ','Гүл','цветы'],bsamo:['САМАУЫР','Самауыр','самовар']})}catch(e){}
+window.decoSignHTML=function(){var h='';try{GL.forEach(function(L){var q=QI[L.id];if(!q)return;L.items.forEach(function(it){if(it.t||!SIGNS[it.n]||!/^b_(et|sut|bal|gul)$/.test(it.n))return;var top=q.y+it.b-hgt(it.n,it.w)-6;h+=vsign(q.x+it.x,top,it.n)})})}catch(e){}if(!h)return'';return '<svg class="spr dsg" style="left:0;top:0;width:'+CW+'px;height:'+CH+'px;z-index:4000;pointer-events:none" viewBox="0 0 '+CW+' '+CH+'">'+h+'</svg>'};
+(function(){var st=document.createElement('style');st.textContent='svg.dsg .sign{pointer-events:auto;cursor:pointer}';document.head.appendChild(st)})();
 window.zebraHTML=function(){var q=GRIDQ&&GRIDQ.mektep;if(!q)return'';var y=q.y+620,h='';for(var i=0;i<5;i++)h+='<rect x="'+(q.x+7+i*9)+'" y="'+y+'" width="6" height="36" rx="1" fill="#f4f4f0" opacity=".92"/>';
   return '<svg class="spr" style="left:0;top:0;width:'+CW+'px;height:'+CH+'px;z-index:2;pointer-events:none" viewBox="0 0 '+CW+' '+CH+'">'+h+'</svg>'};
 window.treelineHTML=function(){var T=[['tree2',44],['tree2',52],['tree2',38],['tree2',48],['tree2',56],['tree2',42]],h='',x=-20,i=0,yb=QY(0)-8,top=yb-140;
@@ -435,4 +438,4 @@ var NEWQ=[['kitaphana','garr','Слышишь? 📚 Рядом со школой
 ainaFix=function(c){var x=c.ax,y=c.ay;if(!x||!qAt(x,y)||!qOpen(qAt(x,y))){x=QI.aina.x+520;y=QI.aina.y+640}if(!spotOK(x,y)){var s=freeSpot(x,y);x=s.x;y=s.y}c.ax=x;c.ay=y};
 })();
 /* подключить машины/поезд/лодки к отрисовке (после определения spritesHTML) */
-(function(){var _sp=spritesHTML;spritesHTML=function(){var b=_sp();if(window.trainOn&&trainOn())b=b.replace(/<image href="art\/(loco_s|wagon_yellow|wagon_blue|wagon_tail)\.webp\?v=5"[^>]*\/>/g,'');return b+(window.treelineHTML?treelineHTML():'')+(window.carsHTML?carsHTML():'')+(window.trainHTML?trainHTML():'')+(window.boatsHTML?boatsHTML():'')+(window.zebraHTML?zebraHTML():'')};var st=document.createElement('style');st.textContent='.ccars{display:none!important}';document.head.appendChild(st)})();
+(function(){var _sp=spritesHTML;spritesHTML=function(){var b=_sp();if(window.trainOn&&trainOn())b=b.replace(/<image href="art\/(loco_s|wagon_yellow|wagon_blue|wagon_tail)\.webp\?v=5"[^>]*\/>/g,'');return b+(window.treelineHTML?treelineHTML():'')+(window.carsHTML?carsHTML():'')+(window.trainHTML?trainHTML():'')+(window.boatsHTML?boatsHTML():'')+(window.zebraHTML?zebraHTML():'')+(window.decoSignHTML?decoSignHTML():'')};var st=document.createElement('style');st.textContent='.ccars{display:none!important}';document.head.appendChild(st)})();
