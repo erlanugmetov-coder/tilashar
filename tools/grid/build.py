@@ -6,6 +6,7 @@ L=[json.loads(l) for l in open('/home/claude/w/layouts.jsonl')]
 asp=json.load(open('/home/claude/w/asp.json'))
 g=open('/home/claude/w/grid.js',encoding='utf8').read().replace('__LAYOUTS__',json.dumps(L,ensure_ascii=False,separators=(',',':'))).replace('__ASP__',json.dumps(asp,separators=(',',':'))).replace('__VV__',json.dumps(json.load(open('/home/claude/w/v4/plan.json'))['VMAP'])).replace('__RS4__',json.dumps(json.load(open('/home/claude/w/v4/rsnd4.json')),ensure_ascii=False,separators=(',',':')))
 tm=open('/home/claude/w/testmenu.js',encoding='utf8').read().replace('__KEY__',key)
+if len(sys.argv)>4 and sys.argv[4]=='bot': tm=''  # версия для Telegram-бота: без тестовой кнопки 🧪
 pf=open('/home/claude/w/perf.js',encoding='utf8').read()
 m='window.__c.showCity=showCity;showCity();'
 i=s.rfind(m)
