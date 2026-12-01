@@ -493,16 +493,34 @@ function openBounds(){var ytop=Math.min.apply(0,QS.map(function(qq){return QI[qq
   document.head.appendChild(st)})();
 function flyIn(){if(flyIn.done)return;var v=document.getElementById('cview'),scr=document.querySelector('.cityscr');if(!v||!scr)return;flyIn.done=1;
   var first=true;try{first=!localStorage.getItem('tilashar-fly');localStorage.setItem('tilashar-fly','1')}catch(e){}
-  var dur=first?2600:1200,c=cst(),tx=c.ax||QI.aina.x+Q/2,ty=(c.ay||QI.aina.y+Q/2)-60,tz=Math.max(CAM.z||1,.9),vw=v.clientWidth,vh=v.clientHeight;
+  var dur=first?2600:1200,c=cst(),tx=c.ax||QI.aina.x+Q/2,ty=(c.ay||QI.aina.y+Q/2)-60,vw=v.clientWidth,vh=v.clientHeight,tz=Math.max(CAM.z||1,.9);
+  /* v224: приземляемся на домик Айны, открытый круг — на весь экран */
+  try{var hs=tFind('house');if(hs){var hr=objRect(hs);tx=(hr.x1+hr.x2)/2;ty=(hr.y1+hr.y2)/2+40;tz=Math.max(.55,Math.min(1.3,vw/(RV_R*2*.85)))}}catch(_){}
   var B=openBounds(),zf=Math.min(vw/(B.x1-B.x0),vh/(B.y1-B.y0))*.55;
   var o=document.createElement('div');o.className='flyin';o.innerHTML='<div class="fm"></div>';
   var C=[[.1,.6,.75],[.5,.56,.85],[.9,.62,.75],[.25,.78,.95],[.72,.8,.95],[.05,.95,.8],[.5,.98,1],[.95,.95,.8]],els=C.map(function(p){var d=document.createElement('div');d.className='fc';var sz=vw*.95*p[2];d.style.cssText='width:'+sz+'px;height:'+(sz*.62)+'px;left:'+(p[0]*vw-sz/2)+'px;top:'+(p[1]*vh-sz*.31)+'px';o.appendChild(d);return d});
-  document.body.appendChild(o);var ct=camTo;camTo=function(){};window.__flyFree=1;var t0=performance.now(),skip=false;o.addEventListener('pointerdown',function(){skip=true});
+  document.body.appendChild(o);try{if(!localStorage.getItem('tilashar-pinch'))pinchQueue()}catch(_){}var ct=camTo;camTo=function(){};window.__flyFree=1;var t0=performance.now(),skip=false;o.addEventListener('pointerdown',function(){skip=true});
   var ease=function(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2};
   var el=0,ln=null;(function step(n){if(!o.isConnected)document.body.appendChild(o);if(ln!==null)el+=Math.min(40,Math.max(0,n-ln));ln=n;var k=skip?1:Math.min(1,el/dur),e=ease(k),z=zf+(tz-zf)*e;CAM.z=z;CAM.x=vw/2-tx*z;CAM.y=vh/2-ty*z;try{camApply()}catch(_){}
     els.forEach(function(d,i){var p=C[i],dx=(p[0]-.5)*vw*1.6*e,dy=(p[1]-.5)*vh*1.1*e;d.style.transform='translate('+dx+'px,'+dy+'px) scale('+(1+1.2*e)+')'});
     var f=Math.max(0,Math.min(1,(k-.35)/.45));o.style.background='linear-gradient(rgba(79,168,230,'+(1-f)+') 0%,rgba(169,220,246,'+(1-f)+') 55%,rgba(230,245,252,'+(1-f)+') 100%)';var fm=o.querySelector('.fm');fm.style.opacity=1-f;fm.style.transform='translateY('+(-e*vh*.35)+'px) scale('+(1+e*.6)+')';o.style.opacity=k<.06?k/.06:(k>.85?(1-(k-.85)/.15):1);
-    if(k<1)requestAnimationFrame(step);else{o.remove();window.__flyFree=0;camTo=ct;try{camApply()}catch(_){}}})(t0)}
+    if(k<1)requestAnimationFrame(step);else{o.remove();window.__flyFree=0;camTo=ct;try{camApply()}catch(_){}pinchHint()}})(t0)}
+/* v224: подсказка про пальцы — один раз, сразу после приземления; слова Айны ждут, пока подсказка не уйдёт */
+(function(){var st=document.createElement('style');st.textContent='.pinch{position:fixed;left:0;right:0;margin:0 auto;width:fit-content;max-width:calc(100vw - 32px);bottom:190px;z-index:8000;background:#fff;border-radius:18px;box-shadow:0 6px 24px rgba(20,34,44,.22);padding:12px 18px 12px 14px;display:flex;align-items:center;gap:12px;font:700 15px Rubik,sans-serif;color:#14222c;max-width:92vw;animation:pin .35s ease-out}'+
+ '.pinch small{display:block;font-weight:600;font-size:13px;color:#5d7282;margin-top:3px}.pinch .ph{position:relative;width:62px;height:46px;flex:none}.pinch .ph i{position:absolute;top:8px;font-style:normal;font-size:28px;line-height:1}'+
+ '.pinch .ph i:first-child{left:14px;animation:pl 1.4s ease-in-out infinite}.pinch .ph i:last-child{left:22px;animation:pr 1.4s ease-in-out infinite}'+
+ '@keyframes pl{0%,15%{transform:translate(0,0) rotate(-20deg)}55%,70%{transform:translate(-14px,6px) rotate(-30deg)}100%{transform:translate(0,0) rotate(-20deg)}}'+
+ '@keyframes pr{0%,15%{transform:translate(0,0) rotate(20deg)}55%,70%{transform:translate(14px,-6px) rotate(30deg)}100%{transform:translate(0,0) rotate(20deg)}}'+
+ '@keyframes pin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}.pinch>div:last-child{white-space:nowrap;line-height:1.25}';document.head.appendChild(st)})();
+var PQ=null,SA=null;
+function pinchQueue(){if(PQ)return;PQ=[];SA=ainaSay;ainaSay=function(){PQ?PQ.push(arguments):SA.apply(this,arguments)}}
+function pinchRelease(){if(!PQ)return;ainaSay=SA;var q=PQ;PQ=null;q.forEach(function(a){SA.apply(null,a)})}
+function pinchHint(){try{if(localStorage.getItem('tilashar-pinch')){pinchRelease();return}localStorage.setItem('tilashar-pinch','1')}catch(e){pinchRelease();return}
+  var d=document.createElement('div');d.className='pinch';d.innerHTML='<div class="ph"><i>👆</i><i>👆</i></div><div>Двумя пальцами —<br>приблизить и отдалить<small>Одним пальцем — двигать карту</small></div>';document.body.appendChild(d);
+  pinchQueue();
+  var done=false,end=function(){if(done)return;done=true;d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(function(){d.remove()},320);pinchRelease();
+    ['touchstart','pointerdown','wheel'].forEach(function(ev){document.removeEventListener(ev,end,true)})};
+  setTimeout(function(){['touchstart','pointerdown','wheel'].forEach(function(ev){document.addEventListener(ev,end,true)})},400);setTimeout(end,6000)}
 /* подлёт — когда закрылась заставка/знакомство (один раз за запуск) */
 (function(){var seen=false;new MutationObserver(function(){var ci=document.getElementById('cintro');if(ci){seen=true;return}if(seen&&!flyIn.done&&document.getElementById('cview'))flyIn()}).observe(document.body,{childList:true,subtree:true})})();
 window.__flyIn=function(){flyIn.done=0;flyIn()};
