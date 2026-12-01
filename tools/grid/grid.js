@@ -453,13 +453,17 @@ function rvPts(){var p=[];try{var h=tFind('house');if(h){var r=objRect(h);p.push
   CTASK.forEach(function(t){if(!cdone(t.id))return;var r=objRect(t);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2,r:RV_R})})}catch(e){}return p}
 function rvIn(x,y,P){for(var i=0;i<P.length;i++){if(Math.hypot(P[i].x-x,P[i].y-y)<P[i].r*.8)return true}return false}
 function reveal(){var sp=document.getElementById('csprites');if(!sp)return;var P=rvPts();
-  var c=document.createElement('canvas'),W=CW,H=CH;c.className='rvfog';c.width=Math.round(W*RV_S);c.height=Math.round(H*RV_S);
-  c.style.cssText='position:absolute;left:0;top:0;width:'+W+'px;height:'+H+'px;z-index:3800;pointer-events:none';
-  var x=c.getContext('2d');x.scale(RV_S,RV_S);
+  var OY=(typeof PH==='number'?PH:380)+120,c=document.createElement('canvas'),W=CW,H=CH+OY;c.className='rvfog';c.width=Math.round(W*RV_S);c.height=Math.round(H*RV_S);
+  c.style.cssText='position:absolute;left:0;top:'+(-OY)+'px;width:'+W+'px;height:'+H+'px;z-index:3800;pointer-events:none';
+  var x=c.getContext('2d');x.scale(RV_S,RV_S);x.translate(0,OY);/* v221: холст начинается выше карты — чтобы закрывать горы */
+  /* v221: пушистые облака как у закрытых кварталов; квартал построен целиком — облаков нет, и небо над ним открыто */
+  var ytop=Math.min.apply(0,QS.map(function(qq){return QI[qq[0]].y})),ph=(typeof PH==='number'?PH:380);
+  var puff=function(px,py,r,a){var g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(255,255,255,'+a+')');g.addColorStop(.55,'rgba(250,252,253,'+(a*.92)+')');g.addColorStop(1,'rgba(244,248,251,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
   QS.forEach(function(qq){var q=QI[qq[0]];if(!qOpen(q.id))return;
-    x.fillStyle='rgba(240,246,250,.94)';x.fillRect(q.x-30,q.y-30,Q+60,Q+60);
-    for(var i=0;i<14;i++){var bx=q.x+((i*331+q.x)%Q),by=q.y+((i*577+q.y)%Q),br=120+(i*53)%90,g=x.createRadialGradient(bx,by,0,bx,by,br);
-      g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.6,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(bx,by,br,0,7);x.fill()}});
+    var all=true;CTASK.forEach(function(t){if(!all)return;var r=objRect(t),cx=(r.x1+r.x2)/2,cy=(r.y1+r.y2)/2;if(qAt(cx,cy)===q.id&&!cdone(t.id))all=false});if(all)return;
+    var X0=q.x-40,X1=q.x+Q+40,Y0=(q.y===ytop?-ph-40:q.y-40),Y1=q.y+Q+40;
+    x.fillStyle='rgba(244,248,251,.9)';x.fillRect(X0+70,Y0+70,X1-X0-140,Y1-Y0-140);
+    var k=0;for(var yy=Y0+40;yy<=Y1-40;yy+=105)for(var xx=X0+40;xx<=X1-40;xx+=105){k++;var jx=((k*37)%41)-20,jy=((k*53)%37)-18,rr=125+((k*29)%50);puff(xx+jx,yy+jy,rr,.97)}});
   x.globalCompositeOperation='destination-out';
   P.forEach(function(p){var g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.72,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
   var old=sp.querySelector('.rvfog');if(old)old.remove();sp.appendChild(c);
