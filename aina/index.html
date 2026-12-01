@@ -1303,7 +1303,7 @@ function react(svg,ok){if(!svg)return;var p=svg.parentNode;if(!p)return;
   if(ok){n.classList.add(cmb>=5?'dance':'jump');sBoing()}else{if(m!=='sneeze')n.classList.add('shake');sBzz()}}
 function meSay(t,bad){var d=document.createElement('div');d.className='me'+(bad?' no':'');d.innerHTML=t;chat().appendChild(d)}
 
-var CURV='v217'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
+var CURV='v218'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
 function snap(){if(!L||!chat()||L.warm)return;st.cur={v:CURV,th:THX,k:L.k,si:si,run:L.run,html:chat().innerHTML,gained:gained,firstOk:firstOk,nTasks:nTasks,cmb:cmb};save()}
 function next(){
   setBar();ctl().innerHTML='';clearTimeout(timer);skipWait=null;
@@ -6369,7 +6369,8 @@ css.textContent='.qfog{position:absolute;z-index:3900;pointer-events:none;border
  '.qfog i{position:absolute;width:300px;height:190px;border-radius:50%;background:radial-gradient(circle at 50% 45%,#fff 0 45%,rgba(255,255,255,.85) 58%,rgba(255,255,255,0) 72%)}'+
  '.qfog i:nth-child(1){left:-40px;top:-30px}.qfog i:nth-child(2){right:-40px;top:40px}.qfog i:nth-child(3){left:60px;bottom:-30px}.qfog i:nth-child(4){right:80px;bottom:60px}.qfog i:nth-child(5){left:250px;top:250px;width:340px}'+
  '.qfog b{position:relative;font-size:96px;opacity:.55;filter:grayscale(.5)}.qfog span{position:relative;font-size:46px;font-weight:800}.qfog small{position:relative;font-size:34px;font-weight:700;opacity:.8}'+
- '.czone2{position:absolute;right:10px;top:64px;z-index:30;border:0;border-radius:14px;padding:8px 12px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15);font:800 14px Rubik,sans-serif;color:#14222c}'+
+ '.cityscr:has(#cintro) .czone2{display:none!important}'+  /* v218: на заставке и знакомстве с Айной «Кварталы» не показываем */
+  '.czone2{position:absolute;right:10px;top:64px;z-index:30;border:0;border-radius:14px;padding:8px 12px;background:#fff;box-shadow:0 3px 0 rgba(0,0,0,.15);font:800 14px Rubik,sans-serif;color:#14222c}'+
  '.qmap{position:absolute;inset:0;z-index:60;background:rgba(20,34,44,.45);display:flex;align-items:center;justify-content:center}.qmap .qm{background:#fffaf0;border-radius:22px;padding:14px;width:min(360px,92vw);box-shadow:0 8px 30px rgba(0,0,0,.25)}'+
  '.qmap h3{margin:0 0 10px;font:800 18px Rubik,sans-serif;text-align:center;color:#14222c}.qmap .qg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.qmap .qg .rv{grid-column:1/-1;height:8px;border-radius:4px;background:#5fc3db}.qmap .qg .rl{grid-column:1/-1;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,#7a5a3a 0 4px,#bdb39b 4px 10px)}'+
  '.qmap .qg button{border:0;border-radius:12px;padding:8px 2px;background:#e9f5dc;font:700 11px/1.2 Rubik,sans-serif;color:#14222c;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:64px}.qmap .qg button b{font-size:22px}.qmap .qg button.off{background:#eceff1;color:#90a0ab}.qmap .qg button.off b{filter:grayscale(1);opacity:.5}.qmap .qg button.qcur{outline:3px solid #ff8a3d}'+
