@@ -364,8 +364,11 @@ function pano(){var w=document.getElementById('cworld');if(!w)return;var d=docum
   if(d.__cs!==cs){d.style.cssText=cs;d.__cs=cs}}
 camApply=function(){var w=document.getElementById('cworld'),v=document.getElementById('cview');if(!w||!v)return;pano();
   var vw=v.clientWidth,vh=v.clientHeight,Z=CAM.z||1;
-  var lo=-(CW*Z-vw),hi=0;if(lo>hi){var m=(lo+hi)/2;lo=hi=m}CAM.x=Math.max(lo,Math.min(hi,CAM.x));
-  lo=-(CH*Z-vh)-90;hi=PH*Z;if(lo>hi){m=(lo+hi)/2;lo=hi=m}CAM.y=Math.max(lo,Math.min(hi,CAM.y));
+  /* v222: камера — только в пределах открытых кварталов (во время подлёта границ нет) */
+  if(!window.__flyFree){var B=openBounds(),bw=B.x1-B.x0,bh=B.y1-B.y0+200,zmin=Math.min(1.2,Math.max(vw/bw,vh/bh));
+    if(Z<zmin){var cx=(vw/2-CAM.x)/Z,cy=(vh/2-CAM.y)/Z;Z=CAM.z=zmin;CAM.x=vw/2-cx*Z;CAM.y=vh/2-cy*Z}
+    var lo=-(B.x1*Z-vw),hi=-B.x0*Z;if(lo>hi){var m=(lo+hi)/2;lo=hi=m}CAM.x=Math.max(lo,Math.min(hi,CAM.x));
+    lo=-(B.y1*Z-vh)-90;hi=-B.y0*Z+110;if(lo>hi){m=(lo+hi)/2;lo=hi=m}CAM.y=Math.max(lo,Math.min(hi,CAM.y))}
   w.style.transformOrigin='0 0';w.style.transform='translate('+CAM.x+'px,'+CAM.y+'px) scale('+Z+')';
   try{var qc=qAt((vw/2-CAM.x)/Z,(vh/2-CAM.y)/Z);if(qc&&qc!==camApply.q){camApply.q=qc;var n=document.querySelector('.cname');if(n)n.textContent=(st.city_name||'Мой город')+' · '+QNM[qc]}}catch(e){}};
 cityRender=function(){var w=document.getElementById('cworld');if(!w)return;
@@ -458,19 +461,53 @@ function reveal(){var sp=document.getElementById('csprites');if(!sp)return;var P
   var x=c.getContext('2d');x.scale(RV_S,RV_S);x.translate(0,OY);/* v221: холст начинается выше карты — чтобы закрывать горы */
   /* v221: пушистые облака как у закрытых кварталов; квартал построен целиком — облаков нет, и небо над ним открыто */
   var ytop=Math.min.apply(0,QS.map(function(qq){return QI[qq[0]].y})),ph=(typeof PH==='number'?PH:380);
+  /* v222: всё закрытое — сплошное белое; открытые кварталы вырезаны с мягким краем */
+  x.fillStyle='#f6f9fb';x.fillRect(-200,-OY-200,W+400,H+OY+400);
+  var OPEN=QS.map(function(qq){return QI[qq[0]]}).filter(function(q){return qOpen(q.id)});
+  var orect=function(q){var y0=q.y-40,y1=q.y+Q+40;if(q.y===ytop)y0=-ph-120;OPEN.forEach(function(p){if(p.c===q.c&&p.r===q.r+1)y1=p.y+40});return [q.x-30,y0,Q+60,y1-y0]};
+  x.save();x.globalCompositeOperation='destination-out';x.shadowColor='#000';x.shadowBlur=14;x.fillStyle='#000';
+  OPEN.forEach(function(q){var r=orect(q);x.fillRect(r[0]+30,r[1]+30,r[2]-60,r[3]-60)});x.restore();
+  x.globalCompositeOperation='source-over';
   var puff=function(px,py,r,a){var g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(255,255,255,'+a+')');g.addColorStop(.55,'rgba(250,252,253,'+(a*.92)+')');g.addColorStop(1,'rgba(244,248,251,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
   QS.forEach(function(qq){var q=QI[qq[0]];if(!qOpen(q.id))return;
     var all=true;CTASK.forEach(function(t){if(!all)return;var r=objRect(t),cx=(r.x1+r.x2)/2,cy=(r.y1+r.y2)/2;if(qAt(cx,cy)===q.id&&!cdone(t.id))all=false});if(all)return;
     var X0=q.x-40,X1=q.x+Q+40,Y0=(q.y===ytop?-ph-40:q.y-40),Y1=q.y+Q+40;
     x.fillStyle='rgba(244,248,251,.9)';x.fillRect(X0+70,Y0+70,X1-X0-140,Y1-Y0-140);
     var k=0;for(var yy=Y0+40;yy<=Y1-40;yy+=105)for(var xx=X0+40;xx<=X1-40;xx+=105){k++;var jx=((k*37)%41)-20,jy=((k*53)%37)-18,rr=125+((k*29)%50);puff(xx+jx,yy+jy,rr,.97)}});
+  x.save();x.beginPath();OPEN.forEach(function(q){var r=orect(q);x.rect(r[0],r[1],r[2],r[3])});x.clip();
   x.globalCompositeOperation='destination-out';
-  P.forEach(function(p){var g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.72,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+  P.forEach(function(p){var g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.72,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.restore();
   var old=sp.querySelector('.rvfog');if(old)old.remove();sp.appendChild(c);
   /* жители в тумане — не видны и не нажимаются */
   [].forEach.call(sp.querySelectorAll('svg.res'),function(e){var L=parseFloat(e.style.left),T=parseFloat(e.style.top),w=parseFloat(e.style.width),hh=parseFloat(e.style.height),cx=L+w/2,cy=T+hh*.75;
     var on=!qOpenAt(cx,cy)||rvIn(cx,cy,P);e.style.visibility=on?'':'hidden'})}
 var cr1=cityRender;cityRender=function(){var r=cr1.apply(this,arguments);try{reveal()}catch(e){console.log('reveal',e)}return r};
+/* ===================== v222: открытое — рамка камеры; закрытое — сплошное белое; подлёт сквозь облака ===================== */
+function openBounds(){var ytop=Math.min.apply(0,QS.map(function(qq){return QI[qq[0]].y})),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,ph=(typeof PH==='number'?PH:380);
+  QS.forEach(function(qq){var q=QI[qq[0]];if(!qOpen(q.id))return;x0=Math.min(x0,q.x-30);x1=Math.max(x1,q.x+Q+30);y0=Math.min(y0,q.y===ytop?-ph:q.y-40);y1=Math.max(y1,q.y+Q+40)});
+  if(x0>x1){var a=QI.aina;return {x0:a.x-30,x1:a.x+Q+30,y0:-ph,y1:a.y+Q+40}}return {x0:x0,x1:x1,y0:y0,y1:y1}}
+(function(){var st=document.createElement('style');st.textContent='.qfog,.qsky{display:none!important}'+
+  '.flyin{position:fixed;inset:0;z-index:9000;overflow:hidden;pointer-events:auto;background:linear-gradient(#4fa8e6 0%,#a9dcf6 55%,#e6f5fc 100%)}'+
+  '.flyin .fm{position:absolute;left:-10%;right:-10%;top:26%;height:30%;background:url(art/panorama_strip.webp?v=5) 30% 0/auto 100% repeat-x;will-change:transform}'+
+  '.flyin .fc{position:absolute;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fff 0 42%,rgba(255,255,255,.92) 58%,rgba(255,255,255,0) 72%);will-change:transform}';
+  document.head.appendChild(st)})();
+function flyIn(){if(flyIn.done)return;var v=document.getElementById('cview'),scr=document.querySelector('.cityscr');if(!v||!scr)return;flyIn.done=1;
+  var first=true;try{first=!localStorage.getItem('tilashar-fly');localStorage.setItem('tilashar-fly','1')}catch(e){}
+  var dur=first?2600:1200,c=cst(),tx=c.ax||QI.aina.x+Q/2,ty=(c.ay||QI.aina.y+Q/2)-60,tz=Math.max(CAM.z||1,.9),vw=v.clientWidth,vh=v.clientHeight;
+  var B=openBounds(),zf=Math.min(vw/(B.x1-B.x0),vh/(B.y1-B.y0))*.55;
+  var o=document.createElement('div');o.className='flyin';o.innerHTML='<div class="fm"></div>';
+  var C=[[.1,.6,.75],[.5,.56,.85],[.9,.62,.75],[.25,.78,.95],[.72,.8,.95],[.05,.95,.8],[.5,.98,1],[.95,.95,.8]],els=C.map(function(p){var d=document.createElement('div');d.className='fc';var sz=vw*.95*p[2];d.style.cssText='width:'+sz+'px;height:'+(sz*.62)+'px;left:'+(p[0]*vw-sz/2)+'px;top:'+(p[1]*vh-sz*.31)+'px';o.appendChild(d);return d});
+  document.body.appendChild(o);var ct=camTo;camTo=function(){};window.__flyFree=1;var t0=performance.now(),skip=false;o.addEventListener('pointerdown',function(){skip=true});
+  var ease=function(k){return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2};
+  var el=0,ln=null;(function step(n){if(!o.isConnected)document.body.appendChild(o);if(ln!==null)el+=Math.min(40,Math.max(0,n-ln));ln=n;var k=skip?1:Math.min(1,el/dur),e=ease(k),z=zf+(tz-zf)*e;CAM.z=z;CAM.x=vw/2-tx*z;CAM.y=vh/2-ty*z;try{camApply()}catch(_){}
+    els.forEach(function(d,i){var p=C[i],dx=(p[0]-.5)*vw*1.6*e,dy=(p[1]-.5)*vh*1.1*e;d.style.transform='translate('+dx+'px,'+dy+'px) scale('+(1+1.2*e)+')'});
+    var f=Math.max(0,Math.min(1,(k-.35)/.45));o.style.background='linear-gradient(rgba(79,168,230,'+(1-f)+') 0%,rgba(169,220,246,'+(1-f)+') 55%,rgba(230,245,252,'+(1-f)+') 100%)';var fm=o.querySelector('.fm');fm.style.opacity=1-f;fm.style.transform='translateY('+(-e*vh*.35)+'px) scale('+(1+e*.6)+')';o.style.opacity=k<.06?k/.06:(k>.85?(1-(k-.85)/.15):1);
+    if(k<1)requestAnimationFrame(step);else{o.remove();window.__flyFree=0;camTo=ct;try{camApply()}catch(_){}}})(t0)}
+/* подлёт — когда закрылась заставка/знакомство (один раз за запуск) */
+(function(){var seen=false;new MutationObserver(function(){var ci=document.getElementById('cintro');if(ci){seen=true;return}if(seen&&!flyIn.done&&document.getElementById('cview'))flyIn()}).observe(document.body,{childList:true,subtree:true})})();
+window.__flyIn=function(){flyIn.done=0;flyIn()};window.__flyDone=function(){return !!flyIn.done};
+/* возвращающийся игрок: заставки нет — короткий подлёт сразу при открытии города */
+(function(){var n=0,ok=0,iv=setInterval(function(){n++;if(flyIn.done||n>50){clearInterval(iv);return}if(document.getElementById('cintro')){ok=0;return}if(document.getElementById('cview')){ok++;if(ok>=2){clearInterval(iv);flyIn()}}else ok=0},150)})();
 })();
 /* подключить машины/поезд/лодки к отрисовке (после определения spritesHTML) */
 (function(){var _sp=spritesHTML;spritesHTML=function(){var b=_sp();if(window.trainOn&&trainOn())b=b.replace(/<image href="art\/(loco_s|wagon_yellow|wagon_blue|wagon_tail)\.webp\?v=5"[^>]*\/>/g,'');return b+(window.treelineHTML?treelineHTML():'')+(window.carsHTML?carsHTML():'')+(window.trainHTML?trainHTML():'')+(window.boatsHTML?boatsHTML():'')+(window.zebraHTML?zebraHTML():'')+(window.decoSignHTML?decoSignHTML():'')};var st=document.createElement('style');st.textContent='.ccars{display:none!important}';document.head.appendChild(st)})();
