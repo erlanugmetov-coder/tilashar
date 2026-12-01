@@ -1303,7 +1303,7 @@ function react(svg,ok){if(!svg)return;var p=svg.parentNode;if(!p)return;
   if(ok){n.classList.add(cmb>=5?'dance':'jump');sBoing()}else{if(m!=='sneeze')n.classList.add('shake');sBzz()}}
 function meSay(t,bad){var d=document.createElement('div');d.className='me'+(bad?' no':'');d.innerHTML=t;chat().appendChild(d)}
 
-var CURV='v226'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
+var CURV='v228'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
 function snap(){if(!L||!chat()||L.warm)return;st.cur={v:CURV,th:THX,k:L.k,si:si,run:L.run,html:chat().innerHTML,gained:gained,firstOk:firstOk,nTasks:nTasks,cmb:cmb};save()}
 function next(){
   setBar();ctl().innerHTML='';clearTimeout(timer);skipWait=null;
@@ -2471,7 +2471,7 @@ function introShow(){var o=document.getElementById('cintro');if(!o)return;var s=
   if(s===0)h='<div class="iav fall">'+AINA('look',110)+'</div><div class="ibub">Бзз-з… 😵 Ой! Сәлем, я — <b>Айна</b>, робот. Кажется, я упала и <b>всё забыла</b>… Как тебя называть?</div><div class="iopts">'+TITLES.map(function(t){return '<button class="opt" data-a="ititle" data-v="'+t+'">'+t+'</button>'}).join('')+'</div>';
   else if(s===1)h='<div class="iav">'+AINA('look',110)+'</div><div class="ibub">Сәлем! Я — <b>Айна</b>, робот. Кажется, я упала и <b>всё забыла</b>… 🤔 Как тебя называть?</div><div class="iopts">'+TITLES.map(function(t){return '<button class="opt" data-a="ititle" data-v="'+t+'">'+t+'</button>'}).join('')+'</div>';
   else if(s===2)h='<div class="iav">'+AINA('think',100)+'</div><div class="ibub">Классно, <b>'+esc(T())+'</b>! Слушай… а мы в каком городе? Я не помню 😵</div><div class="iopts icity">'+CITIES.map(function(t){return '<button class="opt" data-a="icity" data-v="'+t+'">'+t+'</button>'}).join('')+'</div><div class="compose"><input class="nameinp" id="icity" maxlength="20" placeholder="Другой город…" autocomplete="off"><button class="send" data-a="icityown" aria-label="Готово">✓</button></div>';
-  else if(s===3)h='<div class="iav">'+AINA('star',120)+'</div><div class="ibub"><b>'+esc(st.city_name)+'!</b> Это наш город. Над ним повисло <b>облако забвения</b> ☁️ — все забыли казахские слова. Каждое слово, которое ты выучишь, — <b>энергия ⚡</b> для города. Поможешь?</div><button class="go" data-a="iend">Полетели! ☁️</button>';
+  else if(s===3)h='<div class="iav">'+AINA('star',120)+'</div><div class="ibub"><b>'+esc(st.city_name)+'! О-о-о, это наш город! 🎉</b><br>Но над ним нависло <b>облако забвения</b> ☁️ — и жители забыли казахские слова.<br>Каждый урок дарит мне <b>энергию ⚡</b> — и мы вместе восстановим наш город!<br>Поможешь вернуть жителям слова?</div><button class="go" data-a="iend">Полетели! ☁️</button>';
   else h='<div class="iav">'+AINA('star',120)+'</div><div class="ibub">Каждое казахское слово, которое ты выучишь, даёт мне <b>энергию ⚡</b>. С ней я расчищу город! Поможешь? 💪</div><button class="go" data-a="iend">Полетели! ☁️</button>';
   o.innerHTML='<div class="icard">'+h+'</div>';
   if(s===0)setTimeout(function(){sBoing()},650);else sBloop();
@@ -6563,6 +6563,12 @@ function pinchHint(){try{if(localStorage.getItem('tilashar-pinch')){pinchRelease
   var done=false,end=function(){if(done)return;done=true;d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(function(){d.remove()},320);pinchRelease();
     ['touchstart','pointerdown','wheel'].forEach(function(ev){document.removeEventListener(ev,end,true)})};
   setTimeout(function(){['touchstart','pointerdown','wheel'].forEach(function(ev){document.addEventListener(ev,end,true)})},400);setTimeout(end,6000)}
+/* v227: молоточек при нехватке энергии — сразу в следующий урок (энергию даёт урок) */
+(function(){var _n=nextTarget;nextTarget=function(){try{var can=CTASK.some(function(t){return cavail(t)&&qOpenAt(t.x,t.y)&&st.energy>=t.cost});
+  if(!can){var go=[].filter.call(document.querySelectorAll('.cityscr [data-a="go"], .cityscr [data-a="boss"]'),function(e){return e.offsetParent})[0];
+    if(go){ainaSay('⚡ Энергия кончилась — урок её даст! ▶',2200);setTimeout(function(){try{go.click()}catch(_){}},900);return}
+    ainaSay('⚡ Энергия кончилась. Все уроки пройдены — повтори любой урок, и будет энергия 📚',5000);return}}catch(e){}
+  return _n.apply(this,arguments)}})();
 /* подлёт — когда закрылась заставка/знакомство (один раз за запуск) */
 (function(){var seen=false;new MutationObserver(function(){var ci=document.getElementById('cintro');if(ci){seen=true;return}if(seen&&!flyIn.done&&document.getElementById('cview'))flyIn()}).observe(document.body,{childList:true,subtree:true})})();
 window.__flyIn=function(){flyIn.done=0;flyIn()};
@@ -7064,11 +7070,11 @@ var _tw=tetWhy;tetWhy=function(th,it,t){if(th!==12)return _tw(th,it,t);try{var t
    ruSay(текст) ищет в тексте экрана куски из карты и проигрывает их по очереди; казахские примеры ждут конца (ruAfter).
    🔊 выключает и русскую озвучку. Тап по облачку Айны — повтор. */
 var RUON=['i0','i2','i3','ie']; /* v198: пока озвучка только до первого урока (решение Ерлана); остальные записи лежат в спрайте */
-var RUM={"i0": [0.0, 8.281, "Кажется, я упала"], "i2": [8.631, 4.249, "а мы в каком городе"], "i3": [13.23, 10.24, "Над ним повисло"], "ie": [23.82, 6.8, "Вот мой домик"], "l0": [30.97, 5.182, "это конструктор: слово"], "l1": [36.502, 4.627, "Синий или розовый?"], "l2": [41.478, 8.321, "какой поезд ты скоро"], "t1": [50.15, 1.69, "Помоги вспомнить хвостик"], "t2": [52.189, 2.0, "Забыла хвостик! Подскажи"], "t3": [54.539, 1.459, "Какой тут хвостик?"], "t4": [56.348, 1.536, "Ой, а дальше как?"], "nm": [58.234, 6.829, "А тебя как зовут?"], "le": [65.412, 7.676, "робот-зеркало 🪞 и показываю"], "pr": [73.438, 4.24, "Завтра покажу тебе игру"], "w0": [78.028, 4.56, "@tet:0"], "w1": [82.938, 5.04, "@tet:1"], "w2": [88.328, 5.012, "@tet:2"], "w3": [93.69, 5.6, "@tet:3"], "w4": [99.64, 4.77, "@tet:4"], "w5": [104.76, 4.56, "@tet:5"], "w6": [109.67, 4.674, "@tet:6"], "w7": [114.694, 4.807, "@tet:7"], "w8": [119.852, 4.879, "@tet:8"], "w9": [125.08, 5.12, "@tet:9"], "w10": [130.55, 5.417, "@tet:10"]},RUBUF=null,RUP=null,RUSRC=[],RUEND=0,RUQ=[],RUT0=0,RUDUR=0;
+var RUM={"i0": [0.0, 8.281, "Кажется, я упала"], "i2": [8.631, 4.249, "а мы в каком городе"], "i3": [136.717, 16.0, "над ним нависло"], "ie": [23.82, 6.8, "Вот мой домик"], "l0": [30.97, 5.182, "это конструктор: слово"], "l1": [36.502, 4.627, "Синий или розовый?"], "l2": [41.478, 8.321, "какой поезд ты скоро"], "t1": [50.15, 1.69, "Помоги вспомнить хвостик"], "t2": [52.189, 2.0, "Забыла хвостик! Подскажи"], "t3": [54.539, 1.459, "Какой тут хвостик?"], "t4": [56.348, 1.536, "Ой, а дальше как?"], "nm": [58.234, 6.829, "А тебя как зовут?"], "le": [65.412, 7.676, "робот-зеркало 🪞 и показываю"], "pr": [73.438, 4.24, "Завтра покажу тебе игру"], "w0": [78.028, 4.56, "@tet:0"], "w1": [82.938, 5.04, "@tet:1"], "w2": [88.328, 5.012, "@tet:2"], "w3": [93.69, 5.6, "@tet:3"], "w4": [99.64, 4.77, "@tet:4"], "w5": [104.76, 4.56, "@tet:5"], "w6": [109.67, 4.674, "@tet:6"], "w7": [114.694, 4.807, "@tet:7"], "w8": [119.852, 4.879, "@tet:8"], "w9": [125.08, 5.12, "@tet:9"], "w10": [130.55, 5.417, "@tet:10"]},RUBUF=null,RUP=null,RUSRC=[],RUEND=0,RUQ=[],RUT0=0,RUDUR=0;
 function ruLeft(){return RUT0?Math.max(0,RUT0+RUDUR*1000+400-Date.now()):0} /* сколько ещё говорит Айна — пауза на чтение ждёт */
 function ruNorm(t){var d=document.createElement('div');d.innerHTML=String(t||'');return (d.textContent||'').toLowerCase().replace(/ё/g,'е').match(/[a-zа-яәғқңөұүһі0-9]+/g)||[]}
 function ruLoad(){if(RUP)return RUP;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return Promise.resolve(null)}
-  RUP=fetch('ru2.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){return new Promise(function(res,rej){AC.decodeAudioData(b,res,rej)})}).then(function(b){RUBUF=b;return b}).catch(function(){RUP=null;return null});return RUP}
+  RUP=fetch('ru3.mp3').then(function(r){if(!r.ok)throw 0;return r.arrayBuffer()}).then(function(b){return new Promise(function(res,rej){AC.decodeAudioData(b,res,rej)})}).then(function(b){RUBUF=b;return b}).catch(function(){RUP=null;return null});return RUP}
 function ruFind(t){return ruFind0(t).filter(function(k){return RUON.indexOf(k)>=0})}
 function ruFind0(t){if(/^@/.test(t))return RUM[t.slice(1)]?[t.slice(1)]:[];var w=' '+ruNorm(t).join(' ')+' ',hit=[];
   Object.keys(RUM).forEach(function(k){if(RUM[k][2].charAt(0)==='@')return;var m=' '+ruNorm(RUM[k][2]).join(' ');var i=w.indexOf(m.trim()?m.trim():'\u0000');if(i>=0)hit.push([i,k])});

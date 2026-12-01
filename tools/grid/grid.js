@@ -523,6 +523,12 @@ function pinchHint(){try{if(localStorage.getItem('tilashar-pinch')){pinchRelease
   var done=false,end=function(){if(done)return;done=true;d.style.transition='opacity .3s';d.style.opacity=0;setTimeout(function(){d.remove()},320);pinchRelease();
     ['touchstart','pointerdown','wheel'].forEach(function(ev){document.removeEventListener(ev,end,true)})};
   setTimeout(function(){['touchstart','pointerdown','wheel'].forEach(function(ev){document.addEventListener(ev,end,true)})},400);setTimeout(end,6000)}
+/* v227: молоточек при нехватке энергии — сразу в следующий урок (энергию даёт урок) */
+(function(){var _n=nextTarget;nextTarget=function(){try{var can=CTASK.some(function(t){return cavail(t)&&qOpenAt(t.x,t.y)&&st.energy>=t.cost});
+  if(!can){var go=[].filter.call(document.querySelectorAll('.cityscr [data-a="go"], .cityscr [data-a="boss"]'),function(e){return e.offsetParent})[0];
+    if(go){ainaSay('⚡ Энергия кончилась — урок её даст! ▶',2200);setTimeout(function(){try{go.click()}catch(_){}},900);return}
+    ainaSay('⚡ Энергия кончилась. Все уроки пройдены — повтори любой урок, и будет энергия 📚',5000);return}}catch(e){}
+  return _n.apply(this,arguments)}})();
 /* подлёт — когда закрылась заставка/знакомство (один раз за запуск) */
 (function(){var seen=false;new MutationObserver(function(){var ci=document.getElementById('cintro');if(ci){seen=true;return}if(seen&&!flyIn.done&&document.getElementById('cview'))flyIn()}).observe(document.body,{childList:true,subtree:true})})();
 window.__flyIn=function(){flyIn.done=0;flyIn()};
