@@ -11,7 +11,7 @@ pf=open('/home/claude/w/perf.js',encoding='utf8').read()
 m='window.__c.showCity=showCity;showCity();'
 i=s.rfind(m)
 s=s[:i]+g+'\n'+pf+'\n'+tm+'\n'+s[i:]
-s=s.replace("CURV='v205'","CURV='v218'")
+s=s.replace("CURV='v205'","CURV='v219'")
 s=s.replace('sayR(m.v,L[0])','sayR(m.vv||m.v,L[0])')
 assert s.count('ZMIN=.55')==1
 s=s.replace('ZMIN=.55','ZMIN=.25')

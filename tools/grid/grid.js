@@ -272,14 +272,15 @@ window.treelineHTML=function(){var T=[['tree2',44],['tree2',52],['tree2',38],['t
 
 /* жители квартала Айны гуляют около своих зданий (CSS, легко); при движении карты — пауза */
 var WALK={bfruit:[32,12,-4],bkurt:[-30,13,-6],zfish:[30,12,-3],zcamels:[-30,13,-6],zlions:[32,11,-4],zcarou:[-34,12,-7],vcafe:[34,12,-5],vkiosk:[36,13,-6],vbags:[45,11,-2],vtrain:[-45,12,-5],kstad:[40,11,-2],kgym:[-35,12,-5],kshop:[30,13,-7],mlib:[40,11,-2],mbus:[-92,12,-3],mpool:[-28,12,-6],ptrack:[-70,6,-1],pbooks:[30,11,-3],pcafe:[-28,14,-7],hhome2:[-35,11,-2],hcat:[34,12,-5],hbench:[-30,13,-8],yvata:[40,11,-2],yurt:[34,13,-6],ytir:[38,10,-4],yice:[-38,12,-8],school:[-38,11,-1],hosp:[-42,13,-5],fount:[40,12,-3],studio:[30,10,-7],a_bench2:[36,14,-9]};
-;(function(){var css='.walker{animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}.walker .rf{transform-box:fill-box;transform-origin:50% 100%;animation-iteration-count:infinite;animation-timing-function:steps(1,end)}.cview.mv .walker,.cview.mv .walker *{animation-play-state:paused!important}';
+;(function(){/* v219: ходьба — только у .walker (раньше стоящие жители один раз «проезжали» вбок после каждой перерисовки) */
+  var css='.walker{animation-timing-function:linear;animation-iteration-count:infinite;will-change:transform}.walker .rf{transform-box:fill-box;transform-origin:50% 100%;animation-iteration-count:infinite;animation-timing-function:steps(1,end)}.cview.mv .walker,.cview.mv .walker *{animation-play-state:paused!important}';
   Object.keys(WALK).forEach(function(id){var dx=WALK[id][0],k='',st=8,f='';
     var at=function(p,x,y){k+=p.toFixed(1)+'%{transform:translate('+x.toFixed(1)+'px,'+y+'px)}'};
     at(0,0,0);at(15,0,0);for(var i=1;i<=st;i++)at(15+25*i/st,dx*i/st,i%2?-1.5:0);at(55,dx,0);for(i=1;i<=st;i++)at(55+25*i/st,dx*(1-i/st),i%2?-1.5:0);at(100,0,0);
     var so=dx<0?1:-1,sb=-so,fk=function(p,v){return p+'%{transform:scaleX('+v+')}'};/* все картинки смотрят чуть влево: идёт вправо — зеркалим */
     css+='@keyframes wk_'+id+'{'+k+'}@keyframes wf_'+id+'{'+fk(0,1)+fk(14,so)+fk(54,sb)+fk(81,1)+fk(100,1)+'}';
-    css+='svg.res[data-r="'+id+'"] .rf{animation-name:wf_'+id+';animation-duration:'+WALK[id][1]+'s;animation-delay:'+WALK[id][2]+'s}';
-    css+='svg.res[data-r="'+id+'"]{animation-name:wk_'+id+';animation-duration:'+WALK[id][1]+'s;animation-delay:'+WALK[id][2]+'s}';
+    css+='svg.res.walker[data-r="'+id+'"] .rf{animation-name:wf_'+id+';animation-duration:'+WALK[id][1]+'s;animation-delay:'+WALK[id][2]+'s}';
+    css+='svg.res.walker[data-r="'+id+'"]{animation-name:wk_'+id+';animation-duration:'+WALK[id][1]+'s;animation-delay:'+WALK[id][2]+'s}';
   });
   var s=document.createElement('style');s.textContent=css;document.head.appendChild(s)})();
 /* старые слои (машины, облака, тени, птицы) в тесте не нужны */
@@ -320,6 +321,10 @@ spritesHTML=function(){var c=cst(),h='';
   if(typeof decoSprites==='function')try{h+=decoSprites()}catch(e){}
   if(typeof monSprite==='function')try{var ms=monSprite(),K=.55;if(ms)h+=ms.replace(/left:[^;]+;top:[^;]+;width:180px;height:220px/,'left:'+f1(MONX-90*K)+'px;top:'+f1(MONY+20-220*K)+'px;width:'+f1(180*K)+'px;height:'+f1(220*K)+'px')}catch(e){}
   /* туман над закрытыми кварталами */
+  /* v219: над закрытыми кварталами верхнего ряда — туман и на горах с ёлками */
+  try{var ytop=Math.min.apply(0,QS.map(function(qq){return QI[qq[0]].y})),ph=(typeof PH==='number'?PH:600);
+    QS.forEach(function(qq){var q=QI[qq[0]];if(q.y!==ytop||qOpen(q.id))return;
+      h+='<div class="qfog qsky" style="left:'+(q.x+20)+'px;top:'+(-ph-40)+'px;width:'+(Q-40)+'px;height:'+(ph+q.y+80)+'px"><i></i><i></i><i></i><i></i><i></i></div>'})}catch(e){}
   QS.forEach(function(qq){var q=QI[qq[0]];if(qOpen(q.id))return;
     h+='<div class="qfog" style="left:'+(q.x+20)+'px;top:'+(q.y+20)+'px;width:'+(Q-40)+'px;height:'+(Q-40)+'px"><i></i><i></i><i></i><i></i><i></i><b>'+QEM[q.id]+'</b><span>'+QNM[q.id]+'</span><small>🔒 Тема '+q.th+'</small></div>'});
   return h};
