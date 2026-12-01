@@ -1303,7 +1303,7 @@ function react(svg,ok){if(!svg)return;var p=svg.parentNode;if(!p)return;
   if(ok){n.classList.add(cmb>=5?'dance':'jump');sBoing()}else{if(m!=='sneeze')n.classList.add('shake');sBzz()}}
 function meSay(t,bad){var d=document.createElement('div');d.className='me'+(bad?' no':'');d.innerHTML=t;chat().appendChild(d)}
 
-var CURV='v222'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
+var CURV='v223'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
 function snap(){if(!L||!chat()||L.warm)return;st.cur={v:CURV,th:THX,k:L.k,si:si,run:L.run,html:chat().innerHTML,gained:gained,firstOk:firstOk,nTasks:nTasks,cmb:cmb};save()}
 function next(){
   setBar();ctl().innerHTML='';clearTimeout(timer);skipWait=null;
@@ -6521,7 +6521,7 @@ function reveal(){var sp=document.getElementById('csprites');if(!sp)return;var P
   /* жители в тумане — не видны и не нажимаются */
   [].forEach.call(sp.querySelectorAll('svg.res'),function(e){var L=parseFloat(e.style.left),T=parseFloat(e.style.top),w=parseFloat(e.style.width),hh=parseFloat(e.style.height),cx=L+w/2,cy=T+hh*.75;
     var on=!qOpenAt(cx,cy)||rvIn(cx,cy,P);e.style.visibility=on?'':'hidden'})}
-var cr1=cityRender;cityRender=function(){var r=cr1.apply(this,arguments);try{reveal()}catch(e){console.log('reveal',e)}return r};
+var cr1=cityRender;cityRender=function(){var r=cr1.apply(this,arguments);try{reveal()}catch(e){console.log('reveal',e)}try{window.__near&&__near()}catch(e){}return r};
 /* ===================== v222: открытое — рамка камеры; закрытое — сплошное белое; подлёт сквозь облака ===================== */
 function openBounds(){var ytop=Math.min.apply(0,QS.map(function(qq){return QI[qq[0]].y})),x0=1e9,y0=1e9,x1=-1e9,y1=-1e9,ph=(typeof PH==='number'?PH:380);
   QS.forEach(function(qq){var q=QI[qq[0]];if(!qOpen(q.id))return;x0=Math.min(x0,q.x-30);x1=Math.max(x1,q.x+Q+30);y0=Math.min(y0,q.y===ytop?-ph:q.y-40);y1=Math.max(y1,q.y+Q+40)});
@@ -6545,12 +6545,22 @@ function flyIn(){if(flyIn.done)return;var v=document.getElementById('cview'),scr
     if(k<1)requestAnimationFrame(step);else{o.remove();window.__flyFree=0;camTo=ct;try{camApply()}catch(_){}}})(t0)}
 /* подлёт — когда закрылась заставка/знакомство (один раз за запуск) */
 (function(){var seen=false;new MutationObserver(function(){var ci=document.getElementById('cintro');if(ci){seen=true;return}if(seen&&!flyIn.done&&document.getElementById('cview'))flyIn()}).observe(document.body,{childList:true,subtree:true})})();
-window.__flyIn=function(){flyIn.done=0;flyIn()};window.__flyDone=function(){return !!flyIn.done};
+window.__flyIn=function(){flyIn.done=0;flyIn()};
+/* v223: значки 💬 пульсируют только у жителей рядом с Айной (остальные стоят — меньше нагрузки) */
+window.__ob=openBounds;
+(function(){var st=document.createElement('style');st.textContent='svg.res.rfar .rnew,svg.res.rfar .rnew *{animation:none!important}';document.head.appendChild(st);
+  function near(){try{var c=cst(),ax=c.ax,ay=c.ay;[].forEach.call(document.querySelectorAll('#csprites svg.res'),function(e){var L=parseFloat(e.style.left)+parseFloat(e.style.width)/2,T=parseFloat(e.style.top)+parseFloat(e.style.height);e.classList.toggle('rfar',Math.hypot(L-ax,T-ay)>450)})}catch(_){}}
+  window.__near=near;setInterval(near,2000)})();window.__flyDone=function(){return !!flyIn.done};
 /* возвращающийся игрок: заставки нет — короткий подлёт сразу при открытии города */
 (function(){var n=0,ok=0,iv=setInterval(function(){n++;if(flyIn.done||n>50){clearInterval(iv);return}if(document.getElementById('cintro')){ok=0;return}if(document.getElementById('cview')){ok++;if(ok>=2){clearInterval(iv);flyIn()}}else ok=0},150)})();
 })();
 /* подключить машины/поезд/лодки к отрисовке (после определения spritesHTML) */
 (function(){var _sp=spritesHTML;spritesHTML=function(){var b=_sp();if(window.trainOn&&trainOn())b=b.replace(/<image href="art\/(loco_s|wagon_yellow|wagon_blue|wagon_tail)\.webp\?v=5"[^>]*\/>/g,'');return b+(window.treelineHTML?treelineHTML():'')+(window.carsHTML?carsHTML():'')+(window.trainHTML?trainHTML():'')+(window.boatsHTML?boatsHTML():'')+(window.zebraHTML?zebraHTML():'')+(window.decoSignHTML?decoSignHTML():'')};var st=document.createElement('style');st.textContent='.ccars{display:none!important}';document.head.appendChild(st)})();
+
+/* v223: закрытые кварталы не рисуем вообще (они под белым) — только то, что в пределах открытого */
+(function(){var _sp=spritesHTML;spritesHTML=function(){var h=_sp();try{var B=window.__ob&&__ob();if(!B)return h;var t=document.createElement('template');t.innerHTML=h;var M=150;
+  [].slice.call(t.content.children).forEach(function(e){var L=parseFloat(e.style&&e.style.left),T=parseFloat(e.style&&e.style.top),W=parseFloat(e.style&&e.style.width)||0,H=parseFloat(e.style&&e.style.height)||0;if(isNaN(L)||isNaN(T))return;
+    if(L+W<B.x0-M||L>B.x1+M||T+H<B.y0-M||T>B.y1+M)e.remove()});return t.innerHTML}catch(e){return h}}})();
 
 /* ===================== v215: запечка всей карты (чат №6) =====================
    Всё неподвижное — земля, дома, деревья, лавки, фонари — рисуется в готовые картинки-куски (4×3).
