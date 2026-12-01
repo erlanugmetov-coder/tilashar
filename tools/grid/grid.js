@@ -444,6 +444,29 @@ var NEWQ=[['kitaphana','garr','Слышишь? 📚 Рядом со школой
 /* первый вход в новый тест: Айна стоит в своём квартале */
 (function(){try{var c=cst();if(!qAt(c.ax||0,c.ay||0)||!qOpen(qAt(c.ax,c.ay))){c.ax=QI.aina.x+520;c.ay=QI.aina.y+640}}catch(e){}})();
 ainaFix=function(c){var x=c.ax,y=c.ay;if(!x||!qAt(x,y)||!qOpen(qAt(x,y))){x=QI.aina.x+520;y=QI.aina.y+640}if(!spotOK(x,y)){var s=freeSpot(x,y);x=s.x;y=s.y}c.ax=x;c.ay=y};
+/* ===================== v220: постепенное открытие внутри открытых кварталов =====================
+   Как в старой игре: открыт круг вокруг домика Айны, каждая готовая постройка открывает круг вокруг себя.
+   Один слой-холст тумана с «дырками» (не тысячи облаков). Пузыри заданий (z 5000) — поверх тумана.
+   Жители в тумане скрыты и не нажимаются. Закрытые кварталы — как раньше (свой туман с названием). */
+var RV_R=300,RV_S=.25;
+function rvPts(){var p=[];try{var h=tFind('house');if(h){var r=objRect(h);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2,r:RV_R})}
+  CTASK.forEach(function(t){if(!cdone(t.id))return;var r=objRect(t);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2,r:RV_R})})}catch(e){}return p}
+function rvIn(x,y,P){for(var i=0;i<P.length;i++){if(Math.hypot(P[i].x-x,P[i].y-y)<P[i].r*.8)return true}return false}
+function reveal(){var sp=document.getElementById('csprites');if(!sp)return;var P=rvPts();
+  var c=document.createElement('canvas'),W=CW,H=CH;c.className='rvfog';c.width=Math.round(W*RV_S);c.height=Math.round(H*RV_S);
+  c.style.cssText='position:absolute;left:0;top:0;width:'+W+'px;height:'+H+'px;z-index:3800;pointer-events:none';
+  var x=c.getContext('2d');x.scale(RV_S,RV_S);
+  QS.forEach(function(qq){var q=QI[qq[0]];if(!qOpen(q.id))return;
+    x.fillStyle='rgba(240,246,250,.94)';x.fillRect(q.x-30,q.y-30,Q+60,Q+60);
+    for(var i=0;i<14;i++){var bx=q.x+((i*331+q.x)%Q),by=q.y+((i*577+q.y)%Q),br=120+(i*53)%90,g=x.createRadialGradient(bx,by,0,bx,by,br);
+      g.addColorStop(0,'rgba(255,255,255,.95)');g.addColorStop(.6,'rgba(255,255,255,.55)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(bx,by,br,0,7);x.fill()}});
+  x.globalCompositeOperation='destination-out';
+  P.forEach(function(p){var g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.72,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});
+  var old=sp.querySelector('.rvfog');if(old)old.remove();sp.appendChild(c);
+  /* жители в тумане — не видны и не нажимаются */
+  [].forEach.call(sp.querySelectorAll('svg.res'),function(e){var L=parseFloat(e.style.left),T=parseFloat(e.style.top),w=parseFloat(e.style.width),hh=parseFloat(e.style.height),cx=L+w/2,cy=T+hh*.75;
+    var on=!qOpenAt(cx,cy)||rvIn(cx,cy,P);e.style.visibility=on?'':'hidden'})}
+var cr1=cityRender;cityRender=function(){var r=cr1.apply(this,arguments);try{reveal()}catch(e){console.log('reveal',e)}return r};
 })();
 /* подключить машины/поезд/лодки к отрисовке (после определения spritesHTML) */
 (function(){var _sp=spritesHTML;spritesHTML=function(){var b=_sp();if(window.trainOn&&trainOn())b=b.replace(/<image href="art\/(loco_s|wagon_yellow|wagon_blue|wagon_tail)\.webp\?v=5"[^>]*\/>/g,'');return b+(window.treelineHTML?treelineHTML():'')+(window.carsHTML?carsHTML():'')+(window.trainHTML?trainHTML():'')+(window.boatsHTML?boatsHTML():'')+(window.zebraHTML?zebraHTML():'')+(window.decoSignHTML?decoSignHTML():'')};var st=document.createElement('style');st.textContent='.ccars{display:none!important}';document.head.appendChild(st)})();

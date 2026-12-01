@@ -89,5 +89,6 @@ if(typeof grassFree==='function'){var gf0=grassFree;grassFree=function(x,y,r,Z){
   return [[0,0],[0,-50],[-26,-25],[26,-25],[0,20]].every(function(d){var px=x+d[0]/Z,py=y+d[1]/Z;return !BOX.some(function(b){return px>=b.x1&&px<=b.x2&&py>=b.y1&&py<=b.y2})})}}
 var cr0=cityRender;cityRender=function(){var r=cr0.apply(this,arguments);try{cache.applied=false;bake()}catch(e){console.log('perf',e)}return r};
 var ca0=camApply;camApply=function(){var r=ca0.apply(this,arguments);try{zoomSwap()}catch(e){}return r};
+
 window.__perf={bake:bake,cache:function(){return cache},box:function(){return BOX}};
 })();
