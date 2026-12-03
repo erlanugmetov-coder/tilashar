@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
 .lego .t.h{background:var(--hard)} .lego .t.s{background:var(--soft)} .lego .t.q{background:#c9bea6;color:var(--ink)}
 .ex{display:flex;flex-direction:column;gap:2px;background:#f7f0e0;border-radius:12px;padding:8px 10px;margin-top:6px}
 .ex .ru{font-weight:700;color:var(--muted);font-size:15px}
-.ex.saying,[data-auto].saying,.model.saying,.flmod.saying{box-shadow:0 0 0 3px #ffc58f;transition:box-shadow .2s}.spk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffe3cc;font-size:15px;vertical-align:middle;margin-left:4px}
+.stg{display:none!important}.stgin{animation:stgin .4s ease-out}@keyframes stgin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.ex.saying,[data-auto].saying,.model.saying,.flmod.saying{box-shadow:0 0 0 3px #ffc58f;transition:box-shadow .2s}.spk{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#ffe3cc;font-size:15px;vertical-align:middle;margin-left:4px}
 .voice{display:flex;align-items:center;gap:10px;background:#fff1e2;border:2px solid #f5c79e;border-radius:99px;padding:6px 14px 6px 6px;width:max-content;max-width:100%;margin-top:6px;color:var(--ink)}
 .voice .pl{width:38px;height:38px;border-radius:50%;background:var(--aina);color:#fff;display:grid;place-items:center;font-size:16px;flex:none}
 .voice .wv{display:flex;gap:3px;align-items:center;height:24px}
@@ -1278,7 +1278,7 @@ function robot(who,mood,html,done,fire,ak){
   var bub=row.querySelector('.bubble'),svg=row.querySelector('.rbt');
   setTimeout(function(){if(my!==run)return;
     if(sleepy){var av=row.querySelector('.av');av.innerHTML=b.draw(mood,58,curO());svg=av.querySelector('.rbt')}
-    bub.innerHTML=html;svg.classList.add('talk');sBloop();try{if(ruFind(html).length){bub.dataset.ru=html;ruSay(html)}}catch(e){}
+    bub.innerHTML=html;svg.classList.add('talk');var STG=[].filter.call(bub.children,function(e){return e.hasAttribute('data-auto')});if(STG.length>=2){var sf=false;[].forEach.call(bub.children,function(e){if(e===STG[0])sf=true;if(sf)e.classList.add('stg')})}var stgShow=function(e){var p=e;while(p&&p.classList&&p.classList.contains('stg')){p.classList.remove('stg');p.classList.add('stgin');p=p.previousElementSibling}try{scrollEnd()}catch(_){}},stgDone=null,stgAll=function(){[].forEach.call(bub.querySelectorAll('.stg'),function(e){e.classList.remove('stg');e.classList.add('stgin')});try{scrollEnd()}catch(_){}if(stgDone){var f=stgDone;stgDone=null;f()}};bub.addEventListener('click',stgAll);setTimeout(function(){if(my===run)stgAll()},4000+STG.length*2600);sBloop();try{if(ruFind(html).length){bub.dataset.ru=html;ruSay(html)}}catch(e){}
     var nodes=[],w=document.createTreeWalker(bub,NodeFilter.SHOW_TEXT,null);while(w.nextNode())if(!w.currentNode.parentNode.closest('.who'))nodes.push(w.currentNode);
     var full=nodes.map(function(n){var t=n.nodeValue;n.nodeValue='';return t});
     var ni=0,ci=0,cur=document.createElement('span');cur.className='cur';
@@ -1286,8 +1286,8 @@ function robot(who,mood,html,done,fire,ak){
     (function tick(){if(my!==run)return;
       if(skip){nodes.forEach(function(n,i){n.nodeValue=full[i]});ni=nodes.length}
       if(ni>=nodes.length){svg.classList.remove('talk');if(cur.parentNode)cur.remove();busy=false;scrollEnd();
-        var AE=[].slice.call(bub.querySelectorAll('[data-auto],.model,.flmod'+(ak?',.kk,.lego':''))).filter(function(e){if(e.matches('.kk,.lego')&&!e.matches('[data-auto]')&&e.parentElement&&e.parentElement.closest('[data-auto],.model,.flmod,.kk,.lego,.ru,.task,.opts'))return false; /* v180: в объяснениях звучит весь казахский */ if(!e.dataset.auto)e.dataset.auto=modelSay(e);return e.dataset.auto&&canSay(e.dataset.auto)}),au=AE.map(function(e){return e.dataset.auto});ruAfter(function(){(function nx(i){if(i>=au.length||my!==run)return;var e=AE[i];if(e)e.classList.add('saying');say(au[i],function(){if(e)e.classList.remove('saying');setTimeout(function(){nx(i+1)},380)})})(0)}); /* v116: все примеры по очереди; v197: после русской реплики */
-        done&&done(bub);return}
+        var AE=[].slice.call(bub.querySelectorAll('[data-auto],.model,.flmod'+(ak?',.kk,.lego':''))).filter(function(e){if(e.matches('.kk,.lego')&&!e.matches('[data-auto]')&&e.parentElement&&e.parentElement.closest('[data-auto],.model,.flmod,.kk,.lego,.ru,.task,.opts'))return false; /* v180: в объяснениях звучит весь казахский */ if(!e.dataset.auto)e.dataset.auto=modelSay(e);return e.dataset.auto&&canSay(e.dataset.auto)}),au=AE.map(function(e){return e.dataset.auto});ruAfter(function(){(function nx(i){if(i>=au.length||my!==run){if(i>=au.length)setTimeout(stgAll,600);return}var e=AE[i];if(e&&e.classList.contains('stg'))stgShow(e);if(e)e.classList.add('saying');say(au[i],function(){if(e)e.classList.remove('saying');setTimeout(function(){nx(i+1)},AE[i+1]&&AE[i+1].classList.contains('stg')?900:380)})})(0)}); /* v116: все примеры по очереди; v197: после русской реплики */
+        if(STG.length>=2&&bub.querySelector('.stg'))stgDone=function(){done&&done(bub)};else done&&done(bub);return}
       var n=nodes[ni];if(ci<full[ni].length){var step=Math.min(3,full[ni].length-ci);n.nodeValue+=full[ni].substr(ci,step);ci+=step;n.parentNode.insertBefore(cur,n.nextSibling);follow()}else{ni++;ci=0}
       setTimeout(tick,18)})();
   },480);
