@@ -368,7 +368,7 @@ camApply=function(){var w=document.getElementById('cworld'),v=document.getElemen
   if(!window.__flyFree){var B=openBounds(),bw=B.x1-B.x0,bh=B.y1-B.y0,zmin=Math.min(1.2,Math.max(vw/bw,(vh-60)/bh));
     if(Z<zmin){var cx=(vw/2-CAM.x)/Z,cy=(vh/2-CAM.y)/Z;Z=CAM.z=zmin;CAM.x=vw/2-cx*Z;CAM.y=vh/2-cy*Z}
     var lo=-(B.x1*Z-vw),hi=-B.x0*Z;if(lo>hi){var m=(lo+hi)/2;lo=hi=m}CAM.x=Math.max(lo,Math.min(hi,CAM.x));
-    lo=-(B.y1*Z-vh)-60;hi=-B.y0*Z;if(lo>hi){m=(lo+hi)/2;lo=hi=m}CAM.y=Math.max(lo,Math.min(hi,CAM.y))}
+    var PB=60;try{var cb=document.querySelector('.cityscr .cbot');if(cb&&cb.offsetParent){var rr=cb.getBoundingClientRect();PB=Math.max(60,innerHeight-rr.top+20)}}catch(_){}lo=-(B.y1*Z-vh)-PB;hi=-B.y0*Z;if(lo>hi){m=(lo+hi)/2;lo=hi=m}CAM.y=Math.max(lo,Math.min(hi,CAM.y))}
   w.style.transformOrigin='0 0';w.style.transform='translate('+CAM.x+'px,'+CAM.y+'px) scale('+Z+')';
   try{var qc=qAt((vw/2-CAM.x)/Z,(vh/2-CAM.y)/Z);if(qc&&qc!==camApply.q){camApply.q=qc;var n=document.querySelector('.cname');if(n)n.textContent=(st.city_name||'Мой город')+' · '+QNM[qc]}}catch(e){}};
 cityRender=function(){var w=document.getElementById('cworld');if(!w)return;
@@ -538,6 +538,9 @@ function pinchHint(){try{if(st.pinchSeen){pinchRelease();return}st.pinchSeen=1;s
   if(!can){var go=[].filter.call(document.querySelectorAll('.cityscr [data-a="go"], .cityscr [data-a="boss"]'),function(e){return e.offsetParent})[0];
     if(go){ainaSay('⚡ Энергия кончилась — урок её даст! ▶',2200);setTimeout(function(){try{go.click()}catch(_){}},900);return}
     ainaSay('⚡ Энергия кончилась. Все уроки пройдены — повтори любой урок, и будет энергия 📚',5000);return}}catch(e){}
+  /* v237: молоточек сам едет к ближайшей доступной постройке и строит её */
+  try{var c=cst(),ax=c.ax||440,ay=c.ay||565,T=CTASK.filter(function(t){return cavail(t)&&qOpenAt(t.x,t.y)&&st.energy>=t.cost}).sort(function(a,b){return Math.hypot(a.x-ax,a.y-ay)-Math.hypot(b.x-ax,b.y-ay)})[0];
+    if(T){camTo(T.x,T.y,600);setTimeout(function(){var b=document.querySelector('.cbub[data-v="'+T.id+'"]');if(b)b.click()},750);return}}catch(e){}
   return _n.apply(this,arguments)}})();
 /* облака наплывают прямо по «Полетели!» */
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-a="iend"]');if(b&&!flyIn.done)setTimeout(flyIn,0)},true);
