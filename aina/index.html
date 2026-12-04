@@ -1303,7 +1303,7 @@ function react(svg,ok){if(!svg)return;var p=svg.parentNode;if(!p)return;
   if(ok){n.classList.add(cmb>=5?'dance':'jump');sBoing()}else{if(m!=='sneeze')n.classList.add('shake');sBzz()}}
 function meSay(t,bad){var d=document.createElement('div');d.className='me'+(bad?' no':'');d.innerHTML=t;chat().appendChild(d)}
 
-var CURV='v235'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
+var CURV='v236'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
 function snap(){if(!L||!chat()||L.warm)return;st.cur={v:CURV,th:THX,k:L.k,si:si,run:L.run,html:chat().innerHTML,gained:gained,firstOk:firstOk,nTasks:nTasks,cmb:cmb};save()}
 function next(){
   setBar();ctl().innerHTML='';clearTimeout(timer);skipWait=null;
@@ -6517,10 +6517,17 @@ function reveal(){var sp=document.getElementById('csprites');if(!sp)return;var P
   if(0){x.save();x.beginPath();OPEN.forEach(function(q){var r=orect(q);x.rect(r[0],r[1],r[2],r[3])});x.clip();
   x.globalCompositeOperation='destination-out';
   P.forEach(function(p){var g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.72,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.restore()}
+  /* v236: постепенное открытие (вариант 2): недостроенный квартал под ровной мягкой пеленой, вокруг домика Айны и готовых построек — круглые окна с мягким краем; горы открыты */
+  var FOGQ=OPEN.filter(function(q){return !qFull(q)});
+  if(FOGQ.length){var fc=document.createElement('canvas');fc.width=c.width;fc.height=c.height;var f=fc.getContext('2d');f.scale(RV_S,RV_S);f.translate(0,OY);
+    f.fillStyle='rgba(243,247,250,.96)';FOGQ.forEach(function(q){f.fillRect(q.x,q.y+20,Q,Q-20)});
+    f.globalCompositeOperation='destination-out';
+    P.forEach(function(p){var g=f.createRadialGradient(p.x,p.y,p.r*.55,p.x,p.y,p.r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');f.fillStyle=g;f.beginPath();f.arc(p.x,p.y,p.r,0,7);f.fill()});
+    x.save();x.setTransform(1,0,0,1,0,0);x.filter='blur(3px)';x.drawImage(fc,0,0);x.restore()}
   var old=sp.querySelector('.rvfog');if(old)old.remove();sp.appendChild(c);
   /* жители в тумане — не видны и не нажимаются */
   [].forEach.call(sp.querySelectorAll('svg.res'),function(e){var L=parseFloat(e.style.left),T=parseFloat(e.style.top),w=parseFloat(e.style.width),hh=parseFloat(e.style.height),cx=L+w/2,cy=T+hh*.75;
-    e.style.visibility=qOpenAt(cx,cy)?'':'hidden'})}
+    var qq=qAt(cx,cy),inF=qq&&FOGQ.some(function(q){return q.id===qq})&&!rvIn(cx,cy,P);e.style.visibility=(qOpenAt(cx,cy)&&!inF)?'':'hidden'})}
 var cr1=cityRender;cityRender=function(){var r=cr1.apply(this,arguments);try{reveal()}catch(e){console.log('reveal',e)}try{window.__near&&__near()}catch(e){}return r};
 /* ===================== v222: открытое — рамка камеры; закрытое — сплошное белое; подлёт сквозь облака ===================== */
 function qFull(q){var all=true;CTASK.forEach(function(t){if(!all)return;var r=objRect(t),cx=(r.x1+r.x2)/2,cy=(r.y1+r.y2)/2;if(qAt(cx,cy)===q.id&&!cdone(t.id))all=false});return all}
