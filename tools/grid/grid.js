@@ -453,12 +453,18 @@ ainaFix=function(c){var x=c.ax,y=c.ay;if(!x||!qAt(x,y)||!qOpen(qAt(x,y))){x=QI.a
    Жители в тумане скрыты и не нажимаются. Закрытые кварталы — как раньше (свой туман с названием). */
 var RV_R=300,RV_S=.4;
 function rvPts(){var p=[];try{var h=tFind('house');if(h){var r=objRect(h);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2-20,r:175})}
-  CTASK.forEach(function(t){if(!cdone(t.id))return;var r=objRect(t);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2,r:Math.max(200,Math.min(300,Math.max(r.x2-r.x1,r.y2-r.y1)*.75))})})}catch(e){}/* v240: в новом квартале, где ещё ничего не построено, открыт круг у первой постройки */
+  CTASK.forEach(function(t){if(!cdone(t.id))return;var r=objRect(t);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2,r:Math.max(200,Math.min(300,Math.max(r.x2-r.x1,r.y2-r.y1)*.75))})})}catch(e){}/* v241: окно у цели с пальцем, если она под облаками */
+  try{var TG=pickT();if(TG){var rT=objRect(TG);p.push({x:(rT.x1+rT.x2)/2,y:(rT.y1+rT.y2)/2,r:150})}}catch(e){}
+  /* v240: в новом квартале, где ещё ничего не построено, открыт круг у первой постройки */
   try{QS.forEach(function(qq){var q=QI[qq[0]];if(!qOpen(q.id)||q.id==='aina'||qFull(q))return;var any=false,first=null;
     CTASK.forEach(function(t){var r=objRect(t),cx=(r.x1+r.x2)/2,cy=(r.y1+r.y2)/2;if(qAt(cx,cy)!==q.id)return;if(cdone(t.id))any=true;
       if(cavail(t)&&(!first||(t.cl||0)<(first.cl||0)))first=t});
     if(!any&&first){var r=objRect(first);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2,r:230})}})}catch(e){}
   return p}
+/* v241: одна цель — палец 👇 над объектом, который чинить следующим; подписи-облачки убраны */
+function pickT(){try{var c=cst(),ax=c.ax||440,ay=c.ay||565,L=CTASK.filter(function(t){if(!cavail(t)||cdone(t.id)||!qOpenAt(t.x,t.y))return false;var b=document.querySelector('.cbubs .cbub[data-v="'+t.id+'"]');return b&&!b.classList.contains('lock')});
+  L.sort(function(a,b){var ea=st.energy>=a.cost?0:1,eb=st.energy>=b.cost?0:1;return ea-eb||(a.cl||0)-(b.cl||0)||Math.hypot(a.x-ax,a.y-ay)-Math.hypot(b.x-ax,b.y-ay)});return L[0]||null}catch(e){return null}}
+window.__pickT=pickT;try{window.__reveal=function(){try{reveal()}catch(e){}}}catch(e){}
 function rvIn(x,y,P){for(var i=0;i<P.length;i++){if(Math.hypot(P[i].x-x,P[i].y-y)<P[i].r*.8)return true}return false}
 function reveal(){var sp=document.getElementById('csprites');if(!sp)return;var P=rvPts();
   var OY=(typeof PH==='number'?PH:380)+420,c=document.createElement('canvas'),W=CW,H=CH+OY;c.className='rvfog';c.width=Math.round(W*RV_S);c.height=Math.round(H*RV_S);
@@ -570,3 +576,23 @@ window.__ob=openBounds;
 (function(){var _sp=spritesHTML;spritesHTML=function(){var h=_sp();try{var B=window.__ob&&__ob();if(!B)return h;var t=document.createElement('template');t.innerHTML=h;var M=150;
   [].slice.call(t.content.children).forEach(function(e){var L=parseFloat(e.style&&e.style.left),T=parseFloat(e.style&&e.style.top),W=parseFloat(e.style&&e.style.width)||0,H=parseFloat(e.style&&e.style.height)||0;if(isNaN(L)||isNaN(T))return;
     if(L+W<B.x0-M||L>B.x1+M||T+H<B.y0-M||T>B.y1+M)e.remove()});return t.innerHTML}catch(e){return h}}})();
+/* v241: палец на цели (вне области grid.js — через window) */
+(function(){var css=document.createElement('style');css.textContent=
+ '.cityscr .cbubs .cbub{display:none!important}'+
+ '.cityscr .cbubs .cbub.tgt{display:block!important;font-size:0!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:46px 56px 10px!important;color:transparent!important;z-index:5200}'+
+ '.cityscr .cbubs .cbub.tgt small{display:none!important}'+
+ '.cityscr .cbubs .cbub.tgt::before,.cityscr .cbubs .cbub.tgt::after{display:none!important}'+
+ '.cityscr .cbubs .cbub.tgt .tgf{color:#000!important;position:absolute;left:50%;bottom:6px;font-size:54px;line-height:1;transform:translateX(-50%);animation:tgb 1s ease-in-out infinite;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));pointer-events:none}'+
+ '@keyframes tgb{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,14px)}}';
+ document.head.appendChild(css);
+ var lastT=null;function mark(){try{var T=window.__pickT&&window.__pickT();var tid=T?T.id:null;if(tid!==lastT){lastT=tid;if(window.__reveal)setTimeout(window.__reveal,60)}var bs=document.querySelectorAll('.cityscr .cbubs .cbub');
+   for(var i=0;i<bs.length;i++){var b=bs[i],on=T&&b.getAttribute('data-v')===T.id;
+     if(on){b.classList.add('tgt');if(!b.querySelector('.tgf')){var f=document.createElement('span');f.className='tgf';f.textContent='👇';b.appendChild(f)}}
+     else if(!on&&b.classList.contains('tgt')){b.classList.remove('tgt');var f2=b.querySelector('.tgf');if(f2)f2.remove()}}}catch(e){}}
+ setInterval(mark,300);
+ document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.cbub.tgt');if(!b||b.classList.contains('can'))return;
+   e.preventDefault();e.stopPropagation();
+   var go=[].filter.call(document.querySelectorAll('.cityscr [data-a="go"], .cityscr [data-a="boss"]'),function(x){return x.offsetParent})[0];
+   try{ainaSay('⚡ Нужна энергия — пройдём урок! ▶',2200)}catch(_){}
+   if(go)setTimeout(function(){try{go.click()}catch(_){}},900)},true);
+})();
