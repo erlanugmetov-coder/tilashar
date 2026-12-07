@@ -451,7 +451,7 @@ ainaFix=function(c){var x=c.ax,y=c.ay;if(!x||!qAt(x,y)||!qOpen(qAt(x,y))){x=QI.a
    Как в старой игре: открыт круг вокруг домика Айны, каждая готовая постройка открывает круг вокруг себя.
    Один слой-холст тумана с «дырками» (не тысячи облаков). Пузыри заданий (z 5000) — поверх тумана.
    Жители в тумане скрыты и не нажимаются. Закрытые кварталы — как раньше (свой туман с названием). */
-var RV_R=300,RV_S=.25;
+var RV_R=300,RV_S=.4;
 function rvPts(){var p=[];try{var h=tFind('house');if(h){var r=objRect(h);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2,r:RV_R})}
   CTASK.forEach(function(t){if(!cdone(t.id))return;var r=objRect(t);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2,r:RV_R})})}catch(e){}return p}
 function rvIn(x,y,P){for(var i=0;i<P.length;i++){if(Math.hypot(P[i].x-x,P[i].y-y)<P[i].r*.8)return true}return false}
@@ -462,28 +462,25 @@ function reveal(){var sp=document.getElementById('csprites');if(!sp)return;var P
   /* v221: пушистые облака как у закрытых кварталов; квартал построен целиком — облаков нет, и небо над ним открыто */
   var ytop=Math.min.apply(0,QS.map(function(qq){return QI[qq[0]].y})),ph=(typeof PH==='number'?PH:380);
   /* v222: всё закрытое — сплошное белое; открытые кварталы вырезаны с мягким краем */
-  x.fillStyle='#f6f9fb';x.fillRect(-200,-OY-200,W+400,H+OY+400);
+  /* v238: мультяшные облака (эскиз Ерлана ref/clouds_sketch.jpg): белые клубы с чётким синим контуром, тень снизу, дуги внутри.
+     Горы открыты всегда. Облака: закрытые кварталы + недостроенный квартал вне окон вокруг домика Айны и готовых построек. */
   var OPEN=QS.map(function(qq){return QI[qq[0]]}).filter(function(q){return qOpen(q.id)});
-  var orect=function(q){var y0=q.y-40,y1=q.y+Q+40;if(q.y===ytop)y0=-ph-420;OPEN.forEach(function(p){if(p.c===q.c&&p.r===q.r+1)y1=p.y+40});return [q.x-30,y0,Q+60,y1-y0]};
-  x.save();x.globalCompositeOperation='destination-out';x.shadowColor='#000';x.shadowBlur=28;x.fillStyle='#000';
-  OPEN.forEach(function(q){var r=orect(q);x.fillRect(r[0]+40,r[1]+40,r[2]-80,r[3]-80)});x.restore();
-  x.globalCompositeOperation='source-over';
-  var puff=function(px,py,r,a){var g=x.createRadialGradient(px,py,0,px,py,r);g.addColorStop(0,'rgba(255,255,255,'+a+')');g.addColorStop(.55,'rgba(250,252,253,'+(a*.92)+')');g.addColorStop(1,'rgba(244,248,251,0)');x.fillStyle=g;x.beginPath();x.arc(px,py,r,0,7);x.fill()};
-  if(0)QS.forEach(function(qq){var q=QI[qq[0]];if(!qOpen(q.id))return;
-    var all=true;CTASK.forEach(function(t){if(!all)return;var r=objRect(t),cx=(r.x1+r.x2)/2,cy=(r.y1+r.y2)/2;if(qAt(cx,cy)===q.id&&!cdone(t.id))all=false});if(all)return;
-    var X0=q.x-40,X1=q.x+Q+40,Y0=(q.y===ytop?-ph-40:q.y-40),Y1=q.y+Q+40;
-    x.fillStyle='rgba(244,248,251,.9)';x.fillRect(X0+70,Y0+70,X1-X0-140,Y1-Y0-140);
-    var k=0;for(var yy=Y0+40;yy<=Y1-40;yy+=105)for(var xx=X0+40;xx<=X1-40;xx+=105){k++;var jx=((k*37)%41)-20,jy=((k*53)%37)-18,rr=125+((k*29)%50);puff(xx+jx,yy+jy,rr,.97)}});
-  if(0){x.save();x.beginPath();OPEN.forEach(function(q){var r=orect(q);x.rect(r[0],r[1],r[2],r[3])});x.clip();
-  x.globalCompositeOperation='destination-out';
-  P.forEach(function(p){var g=x.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(.72,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=g;x.beginPath();x.arc(p.x,p.y,p.r,0,7);x.fill()});x.restore()}
-  /* v236: постепенное открытие (вариант 2): недостроенный квартал под ровной мягкой пеленой, вокруг домика Айны и готовых построек — круглые окна с мягким краем; горы открыты */
   var FOGQ=OPEN.filter(function(q){return !qFull(q)});
-  if(FOGQ.length){var fc=document.createElement('canvas');fc.width=c.width;fc.height=c.height;var f=fc.getContext('2d');f.scale(RV_S,RV_S);f.translate(0,OY);
-    f.fillStyle='rgba(243,247,250,.96)';FOGQ.forEach(function(q){f.fillRect(q.x,q.y+20,Q,Q-20)});
-    f.globalCompositeOperation='destination-out';
-    P.forEach(function(p){var g=f.createRadialGradient(p.x,p.y,p.r*.55,p.x,p.y,p.r);g.addColorStop(0,'rgba(0,0,0,1)');g.addColorStop(1,'rgba(0,0,0,0)');f.fillStyle=g;f.beginPath();f.arc(p.x,p.y,p.r,0,7);f.fill()});
-    x.save();x.setTransform(1,0,0,1,0,0);x.filter='blur(3px)';x.drawImage(fc,0,0);x.restore()}
+  var inQ=function(q,px,py){return px>=q.x-40&&px<=q.x+Q+40&&py>=q.y-40&&py<=q.y+Q+40};
+  var clear=function(px,py){if(py<ytop-30)return true;
+    for(var i=0;i<OPEN.length;i++){var q=OPEN[i];if(!inQ(q,px,py))continue;
+      if(FOGQ.indexOf(q)<0)return true;
+      for(var j=0;j<P.length;j++)if(Math.hypot(P[j].x-px,P[j].y-py)<P[j].r)return true}
+    return false};
+  var C=[],k=0,SP=118;
+  for(var yy=ytop-20;yy<CH+160;yy+=SP*.82){var row=Math.round((yy-ytop)/SP);for(var xx=-120;xx<CW+160;xx+=SP){k++;
+    var cx=xx+((k*37)%47)-23+(row%2?SP/2:0),cy=yy+((k*53)%41)-20,r=82+((k*29)%58),ok=!clear(cx,cy);
+    if(ok)for(var a2=0;a2<8&&ok;a2++){var an=a2*Math.PI/4;if(clear(cx+Math.cos(an)*r*.5,cy+Math.sin(an)*r*.5))ok=false}
+    if(ok)C.push([cx,cy,r])}}
+  x.fillStyle='#6082ac';C.forEach(function(p){x.beginPath();x.arc(p[0],p[1],p[2]+8,0,7);x.fill()});
+  x.fillStyle='#cddef2';C.forEach(function(p){x.beginPath();x.arc(p[0],p[1],p[2],0,7);x.fill()});
+  x.fillStyle='#fbfdff';C.forEach(function(p){x.beginPath();x.arc(p[0],p[1]-p[2]*.12,p[2]*.86,0,7);x.fill()});
+  x.strokeStyle='#bccfe6';x.lineWidth=6;x.lineCap='round';C.forEach(function(p,i){if(p[2]>118&&i%2){x.beginPath();x.arc(p[0],p[1]-p[2]*.05,p[2]*.62,.35,2.8);x.stroke()}});
   var old=sp.querySelector('.rvfog');if(old)old.remove();sp.appendChild(c);
   /* жители в тумане — не видны и не нажимаются */
   [].forEach.call(sp.querySelectorAll('svg.res'),function(e){var L=parseFloat(e.style.left),T=parseFloat(e.style.top),w=parseFloat(e.style.width),hh=parseFloat(e.style.height),cx=L+w/2,cy=T+hh*.75;
