@@ -1303,7 +1303,7 @@ function react(svg,ok){if(!svg)return;var p=svg.parentNode;if(!p)return;
   if(ok){n.classList.add(cmb>=5?'dance':'jump');sBoing()}else{if(m!=='sneeze')n.classList.add('shake');sBzz()}}
 function meSay(t,bad){var d=document.createElement('div');d.className='me'+(bad?' no':'');d.innerHTML=t;chat().appendChild(d)}
 
-var CURV='v244'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
+var CURV='v245'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
 function snap(){if(!L||!chat()||L.warm)return;st.cur={v:CURV,th:THX,k:L.k,si:si,run:L.run,html:chat().innerHTML,gained:gained,firstOk:firstOk,nTasks:nTasks,cmb:cmb};save()}
 function next(){
   setBar();ctl().innerHTML='';clearTimeout(timer);skipWait=null;
@@ -6623,6 +6623,7 @@ window.__ob=openBounds;
  '.cityscr .cbubs .cbub.tgt small{display:none!important}'+
  '.cityscr .cbubs .cbub.tgt::before,.cityscr .cbubs .cbub.tgt::after{display:none!important}'+
  '.cityscr .cbubs .cbub.tgt .tgf{color:#000!important;position:absolute;left:50%;bottom:6px;font-size:54px;line-height:1;transform:translateX(-50%);animation:tgb 1s ease-in-out infinite;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));pointer-events:none}'+
+ '#tgtlab{position:absolute;z-index:5160;transform:translate(-50%,-100%);background:#fff;color:#1f3b57;font:800 15px/1.2 Nunito,system-ui,sans-serif;padding:6px 12px;border-radius:14px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.15);pointer-events:none}'+
  '#tgtfing{position:absolute;z-index:5150;font-size:54px;line-height:1;color:#000;pointer-events:none;transform:translate(-50%,-100%);animation:tgb2 1s ease-in-out infinite;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}@keyframes tgb2{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,calc(-100% + 14px))}}.cityscr .cbubs .cbub.tgt .tgf{display:none!important}'+
  '@keyframes tgb{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,14px)}}';
  document.head.appendChild(css);
@@ -6631,8 +6632,8 @@ window.__ob=openBounds;
      if(T&&window.__objRect){var R=window.__objRect(T);if(R){if(!h){h=document.createElement('button');h.id='tgthit';h.setAttribute('aria-label','Цель');
          h.style.cssText='position:absolute;z-index:5100;cursor:pointer;background:transparent;border:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent';
          h.addEventListener('click',function(ev){ev.stopPropagation();tgtGo()})}
-       if(h.parentNode!==lay)lay.appendChild(h);var fe=document.getElementById('tgtfing');if(!fe){fe=document.createElement('span');fe.id='tgtfing';fe.className='tgf2';fe.textContent='👇'}if(fe.parentNode!==lay)lay.appendChild(fe);fe.style.left=((R.x1+R.x2)/2)+'px';fe.style.top=(R.y1-8)+'px';fe.style.display='';var cxh=(R.x1+R.x2)/2,cyh=(R.y1+R.y2)/2,ww=Math.max(130,R.x2-R.x1+20),hh=Math.max(130,R.y2-R.y1+20);h.style.left=(cxh-ww/2)+'px';h.style.top=(cyh-hh/2-20)+'px';h.style.width=ww+'px';h.style.height=hh+'px';h.style.display=''}}
-     else{if(h)h.style.display='none';var fe2=document.getElementById('tgtfing');if(fe2)fe2.style.display='none'}}var bs=document.querySelectorAll('.cityscr .cbubs .cbub');
+       if(h.parentNode!==lay)lay.appendChild(h);var fe=document.getElementById('tgtfing');if(!fe){fe=document.createElement('span');fe.id='tgtfing';fe.className='tgf2';fe.textContent='👇'}if(fe.parentNode!==lay)lay.appendChild(fe);fe.style.left=((R.x1+R.x2)/2)+'px';fe.style.top=(R.y1-8)+'px';fe.style.display='';var lb=document.getElementById('tgtlab');if(!lb){lb=document.createElement('span');lb.id='tgtlab'}if(lb.parentNode!==lay)lay.appendChild(lb);var txt='⚡'+T.cost+' '+T.name;if(lb.textContent!==txt)lb.textContent=txt;lb.style.left=((R.x1+R.x2)/2)+'px';lb.style.top=(R.y1-72)+'px';lb.style.display='';var cxh=(R.x1+R.x2)/2,cyh=(R.y1+R.y2)/2,ww=Math.max(130,R.x2-R.x1+20),hh=Math.max(130,R.y2-R.y1+20);h.style.left=(cxh-ww/2)+'px';h.style.top=(cyh-hh/2-20)+'px';h.style.width=ww+'px';h.style.height=hh+'px';h.style.display=''}}
+     else{if(h)h.style.display='none';var fe2=document.getElementById('tgtfing');if(fe2)fe2.style.display='none';var lb2=document.getElementById('tgtlab');if(lb2)lb2.style.display='none'}}var bs=document.querySelectorAll('.cityscr .cbubs .cbub');
    for(var i=0;i<bs.length;i++){var b=bs[i],on=T&&b.getAttribute('data-v')===T.id;
      if(on){b.classList.add('tgt');if(!b.querySelector('.tgf')){var f=document.createElement('span');f.className='tgf';f.textContent='👇';b.appendChild(f)}}
      else if(!on&&b.classList.contains('tgt')){b.classList.remove('tgt');var f2=b.querySelector('.tgf');if(f2)f2.remove()}}}catch(e){}}
