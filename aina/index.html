@@ -1303,7 +1303,7 @@ function react(svg,ok){if(!svg)return;var p=svg.parentNode;if(!p)return;
   if(ok){n.classList.add(cmb>=5?'dance':'jump');sBoing()}else{if(m!=='sneeze')n.classList.add('shake');sBzz()}}
 function meSay(t,bad){var d=document.createElement('div');d.className='me'+(bad?' no':'');d.innerHTML=t;chat().appendChild(d)}
 
-var CURV='v241'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
+var CURV='v242'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
 function snap(){if(!L||!chat()||L.warm)return;st.cur={v:CURV,th:THX,k:L.k,si:si,run:L.run,html:chat().innerHTML,gained:gained,firstOk:firstOk,nTasks:nTasks,cmb:cmb};save()}
 function next(){
   setBar();ctl().innerHTML='';clearTimeout(timer);skipWait=null;
@@ -6504,7 +6504,7 @@ function rvPts(){var p=[];try{var h=tFind('house');if(h){var r=objRect(h);p.push
 /* v241: одна цель — палец 👇 над объектом, который чинить следующим; подписи-облачки убраны */
 function pickT(){try{var c=cst(),ax=c.ax||440,ay=c.ay||565,L=CTASK.filter(function(t){if(!cavail(t)||cdone(t.id)||!qOpenAt(t.x,t.y))return false;var b=document.querySelector('.cbubs .cbub[data-v="'+t.id+'"]');return b&&!b.classList.contains('lock')});
   L.sort(function(a,b){var ea=st.energy>=a.cost?0:1,eb=st.energy>=b.cost?0:1;return ea-eb||(a.cl||0)-(b.cl||0)||Math.hypot(a.x-ax,a.y-ay)-Math.hypot(b.x-ax,b.y-ay)});return L[0]||null}catch(e){return null}}
-window.__pickT=pickT;try{window.__reveal=function(){try{reveal()}catch(e){}}}catch(e){}
+window.__pickT=pickT;window.__objRect=function(t){try{return objRect(t)}catch(e){return null}};try{window.__reveal=function(){try{reveal()}catch(e){}}}catch(e){}
 function rvIn(x,y,P){for(var i=0;i<P.length;i++){if(Math.hypot(P[i].x-x,P[i].y-y)<P[i].r*.8)return true}return false}
 function reveal(){var sp=document.getElementById('csprites');if(!sp)return;var P=rvPts();
   var OY=(typeof PH==='number'?PH:380)+420,c=document.createElement('canvas'),W=CW,H=CH+OY;c.className='rvfog';c.width=Math.round(W*RV_S);c.height=Math.round(H*RV_S);
@@ -6625,7 +6625,13 @@ window.__ob=openBounds;
  '.cityscr .cbubs .cbub.tgt .tgf{color:#000!important;position:absolute;left:50%;bottom:6px;font-size:54px;line-height:1;transform:translateX(-50%);animation:tgb 1s ease-in-out infinite;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));pointer-events:none}'+
  '@keyframes tgb{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,14px)}}';
  document.head.appendChild(css);
- var lastT=null;function mark(){try{var T=window.__pickT&&window.__pickT();var tid=T?T.id:null;if(tid!==lastT){lastT=tid;if(window.__reveal)setTimeout(window.__reveal,60)}var bs=document.querySelectorAll('.cityscr .cbubs .cbub');
+ var lastT=null;function mark(){try{var T=window.__pickT&&window.__pickT();var tid=T?T.id:null;if(tid!==lastT){lastT=tid;if(window.__reveal)setTimeout(window.__reveal,60)}
+   var lay=document.querySelector('.cityscr .cbubs');if(lay){var h=document.getElementById('tgthit');
+     if(T&&window.__objRect){var R=window.__objRect(T);if(R){if(!h){h=document.createElement('button');h.id='tgthit';h.setAttribute('aria-label','Цель');
+         h.style.cssText='position:absolute;z-index:5100;cursor:pointer;background:transparent;border:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent';
+         h.addEventListener('click',function(ev){ev.stopPropagation();var bb=document.querySelector('.cbub.tgt');if(bb)bb.click()})}
+       if(h.parentNode!==lay)lay.appendChild(h);var pad=10;h.style.left=(R.x1-pad)+'px';h.style.top=(R.y1-pad)+'px';h.style.width=(R.x2-R.x1+pad*2)+'px';h.style.height=(R.y2-R.y1+pad*2)+'px';h.style.display=''}}
+     else if(h)h.style.display='none'}var bs=document.querySelectorAll('.cityscr .cbubs .cbub');
    for(var i=0;i<bs.length;i++){var b=bs[i],on=T&&b.getAttribute('data-v')===T.id;
      if(on){b.classList.add('tgt');if(!b.querySelector('.tgf')){var f=document.createElement('span');f.className='tgf';f.textContent='👇';b.appendChild(f)}}
      else if(!on&&b.classList.contains('tgt')){b.classList.remove('tgt');var f2=b.querySelector('.tgf');if(f2)f2.remove()}}}catch(e){}}
