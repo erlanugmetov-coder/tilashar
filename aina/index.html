@@ -1303,7 +1303,7 @@ function react(svg,ok){if(!svg)return;var p=svg.parentNode;if(!p)return;
   if(ok){n.classList.add(cmb>=5?'dance':'jump');sBoing()}else{if(m!=='sneeze')n.classList.add('shake');sBzz()}}
 function meSay(t,bad){var d=document.createElement('div');d.className='me'+(bad?' no':'');d.innerHTML=t;chat().appendChild(d)}
 
-var CURV='v245'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
+var CURV='v246'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
 function snap(){if(!L||!chat()||L.warm)return;st.cur={v:CURV,th:THX,k:L.k,si:si,run:L.run,html:chat().innerHTML,gained:gained,firstOk:firstOk,nTasks:nTasks,cmb:cmb};save()}
 function next(){
   setBar();ctl().innerHTML='';clearTimeout(timer);skipWait=null;
@@ -6593,8 +6593,7 @@ function pinchHint(){try{if(st.pinchSeen){pinchRelease();return}st.pinchSeen=1;s
     if(go){ainaSay('⚡ Энергия кончилась — урок её даст! ▶',2200);setTimeout(function(){try{go.click()}catch(_){}},900);return}
     ainaSay('⚡ Энергия кончилась. Все уроки пройдены — повтори любой урок, и будет энергия 📚',5000);return}}catch(e){}
   /* v237: молоточек сам едет к ближайшей доступной постройке и строит её */
-  try{var c=cst(),ax=c.ax||440,ay=c.ay||565,T=CTASK.filter(function(t){return cavail(t)&&qOpenAt(t.x,t.y)&&st.energy>=t.cost}).sort(function(a,b){return Math.hypot(a.x-ax,a.y-ay)-Math.hypot(b.x-ax,b.y-ay)})[0];
-    if(T){camTo(T.x,T.y,600);setTimeout(function(){var b=document.querySelector('.cbub[data-v="'+T.id+'"]');if(b)b.click()},750);return}}catch(e){}
+  try{var T=window.__pickT&&window.__pickT();if(T){camTo(T.x,T.y,600);setTimeout(function(){if(window.__tgtGo)window.__tgtGo()},750);return}}catch(e){}
   return _n.apply(this,arguments)}})();
 /* облака наплывают прямо по «Полетели!» */
 document.addEventListener('click',function(e){var b=e.target&&e.target.closest&&e.target.closest('[data-a="iend"]');if(b&&!flyIn.done)setTimeout(flyIn,0)},true);
@@ -6642,6 +6641,7 @@ window.__ob=openBounds;
    var go=[].filter.call(document.querySelectorAll('.cityscr [data-a="go"], .cityscr [data-a="boss"]'),function(x){return x.offsetParent})[0];
    try{ainaSay('⚡ Нужна энергия — пройдём урок! ▶',2200)}catch(_){}if(go)setTimeout(function(){try{go.click()}catch(_){}},900)}catch(e){}}
  window.__tgtGo=tgtGo;
+ setInterval(function(){try{var c=cst();if(c&&(c.tut||9)<9&&cdone('house')&&!CBUSY){c.tut=9;save();var s=document.querySelector('.cityscr');if(s)s.classList.remove('tl');document.querySelectorAll('.chand').forEach(function(h){h.remove()})}}catch(e){}},800);
  setInterval(function(){try{if(st.autoL1||!cdone('house')||DN().length>0||CBUSY)return;if(!document.querySelector('.cityscr'))return;
    var go=[].filter.call(document.querySelectorAll('.cityscr [data-a="go"]'),function(x){return x.offsetParent})[0];if(!go)return;
    st.autoL1=1;save();setTimeout(function(){try{ainaSay('Домик готов! 🎉 Теперь первый урок — он даст энергию ⚡',2600)}catch(_){}setTimeout(function(){try{if(document.querySelector('.cityscr'))go.click()}catch(_){}},2600)},1500)}catch(e){}},700);
