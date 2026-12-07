@@ -462,7 +462,7 @@ function rvPts(){var p=[];try{var h=tFind('house');if(h){var r=objRect(h);p.push
     if(!any&&first){var r=objRect(first);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2,r:230})}})}catch(e){}
   return p}
 /* v241: одна цель — палец 👇 над объектом, который чинить следующим; подписи-облачки убраны */
-function pickT(){try{var c=cst(),ax=c.ax||440,ay=c.ay||565,L=CTASK.filter(function(t){if(!cavail(t)||cdone(t.id)||!qOpenAt(t.x,t.y))return false;var b=document.querySelector('.cbubs .cbub[data-v="'+t.id+'"]');return b&&!b.classList.contains('lock')});
+function pickT(){try{var c=cst(),ax=c.ax||440,ay=c.ay||565,L=CTASK.filter(function(t){if(!cavail(t)||cdone(t.id)||!qOpenAt(t.x,t.y))return false;try{if(!tOpen(t))return false;if((c.tut||9)<4&&t.id!=='house'&&t.id!=='trash'&&!(DN().length>0))return false;if(c.tut===1&&t.id!=='house')return false}catch(e){}var b=document.querySelector('.cbubs .cbub[data-v="'+t.id+'"]');return !(b&&b.classList.contains('lock'))});
   L.sort(function(a,b){var ea=st.energy>=a.cost?0:1,eb=st.energy>=b.cost?0:1;return ea-eb||(a.cl||0)-(b.cl||0)||Math.hypot(a.x-ax,a.y-ay)-Math.hypot(b.x-ax,b.y-ay)});return L[0]||null}catch(e){return null}}
 window.__pickT=pickT;window.__objRect=function(t){try{return objRect(t)}catch(e){return null}};try{window.__reveal=function(){try{reveal()}catch(e){}}}catch(e){}
 function rvIn(x,y,P){for(var i=0;i<P.length;i++){if(Math.hypot(P[i].x-x,P[i].y-y)<P[i].r*.8)return true}return false}
@@ -583,18 +583,27 @@ window.__ob=openBounds;
  '.cityscr .cbubs .cbub.tgt small{display:none!important}'+
  '.cityscr .cbubs .cbub.tgt::before,.cityscr .cbubs .cbub.tgt::after{display:none!important}'+
  '.cityscr .cbubs .cbub.tgt .tgf{color:#000!important;position:absolute;left:50%;bottom:6px;font-size:54px;line-height:1;transform:translateX(-50%);animation:tgb 1s ease-in-out infinite;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35));pointer-events:none}'+
+ '#tgtfing{position:absolute;z-index:5150;font-size:54px;line-height:1;color:#000;pointer-events:none;transform:translate(-50%,-100%);animation:tgb2 1s ease-in-out infinite;filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}@keyframes tgb2{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,calc(-100% + 14px))}}.cityscr .cbubs .cbub.tgt .tgf{display:none!important}'+
  '@keyframes tgb{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,14px)}}';
  document.head.appendChild(css);
- var lastT=null;function mark(){try{var T=window.__pickT&&window.__pickT();var tid=T?T.id:null;if(tid!==lastT){lastT=tid;if(window.__reveal)setTimeout(window.__reveal,60)}
+ var lastT=null;function mark(){try{var T=window.__pickT&&window.__pickT();var tid=T?T.id:null;if(tid!==lastT){lastT=tid;if(window.__reveal)setTimeout(window.__reveal,60);if(T&&!CBUSY)setTimeout(function(){try{if(document.querySelector('.cityscr')&&!document.getElementById('cintro'))camTo(T.x,T.y,700)}catch(_){}},250)}
    var lay=document.querySelector('.cityscr .cbubs');if(lay){var h=document.getElementById('tgthit');
      if(T&&window.__objRect){var R=window.__objRect(T);if(R){if(!h){h=document.createElement('button');h.id='tgthit';h.setAttribute('aria-label','Цель');
          h.style.cssText='position:absolute;z-index:5100;cursor:pointer;background:transparent;border:0;padding:0;margin:0;-webkit-tap-highlight-color:transparent';
-         h.addEventListener('click',function(ev){ev.stopPropagation();var bb=document.querySelector('.cbub.tgt');if(bb)bb.click()})}
-       if(h.parentNode!==lay)lay.appendChild(h);var pad=10;h.style.left=(R.x1-pad)+'px';h.style.top=(R.y1-pad)+'px';h.style.width=(R.x2-R.x1+pad*2)+'px';h.style.height=(R.y2-R.y1+pad*2)+'px';h.style.display=''}}
-     else if(h)h.style.display='none'}var bs=document.querySelectorAll('.cityscr .cbubs .cbub');
+         h.addEventListener('click',function(ev){ev.stopPropagation();tgtGo()})}
+       if(h.parentNode!==lay)lay.appendChild(h);var fe=document.getElementById('tgtfing');if(!fe){fe=document.createElement('span');fe.id='tgtfing';fe.className='tgf2';fe.textContent='👇'}if(fe.parentNode!==lay)lay.appendChild(fe);fe.style.left=((R.x1+R.x2)/2)+'px';fe.style.top=(R.y1-8)+'px';fe.style.display='';var pad=10;h.style.left=(R.x1-pad)+'px';h.style.top=(R.y1-pad)+'px';h.style.width=(R.x2-R.x1+pad*2)+'px';h.style.height=(R.y2-R.y1+pad*2)+'px';h.style.display=''}}
+     else{if(h)h.style.display='none';var fe2=document.getElementById('tgtfing');if(fe2)fe2.style.display='none'}}var bs=document.querySelectorAll('.cityscr .cbubs .cbub');
    for(var i=0;i<bs.length;i++){var b=bs[i],on=T&&b.getAttribute('data-v')===T.id;
      if(on){b.classList.add('tgt');if(!b.querySelector('.tgf')){var f=document.createElement('span');f.className='tgf';f.textContent='👇';b.appendChild(f)}}
      else if(!on&&b.classList.contains('tgt')){b.classList.remove('tgt');var f2=b.querySelector('.tgf');if(f2)f2.remove()}}}catch(e){}}
+ function tgtGo(){try{var T=window.__pickT&&window.__pickT();if(!T)return;
+   if(st.energy>=T.cost){var bb=document.querySelector('.cbub[data-v="'+T.id+'"]');if(bb&&bb.classList.contains('can'))bb.click();else doTask(T.id);return}
+   var go=[].filter.call(document.querySelectorAll('.cityscr [data-a="go"], .cityscr [data-a="boss"]'),function(x){return x.offsetParent})[0];
+   try{ainaSay('⚡ Нужна энергия — пройдём урок! ▶',2200)}catch(_){}if(go)setTimeout(function(){try{go.click()}catch(_){}},900)}catch(e){}}
+ window.__tgtGo=tgtGo;
+ setInterval(function(){try{if(st.autoL1||!cdone('house')||DN().length>0||CBUSY)return;if(!document.querySelector('.cityscr'))return;
+   var go=[].filter.call(document.querySelectorAll('.cityscr [data-a="go"]'),function(x){return x.offsetParent})[0];if(!go)return;
+   st.autoL1=1;save();setTimeout(function(){try{ainaSay('Домик готов! 🎉 Теперь первый урок — он даст энергию ⚡',2600)}catch(_){}setTimeout(function(){try{if(document.querySelector('.cityscr'))go.click()}catch(_){}},2600)},1500)}catch(e){}},700);
  setInterval(mark,300);
  document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.cbub.tgt');if(!b||b.classList.contains('can'))return;
    e.preventDefault();e.stopPropagation();
