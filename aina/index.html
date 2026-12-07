@@ -1303,7 +1303,7 @@ function react(svg,ok){if(!svg)return;var p=svg.parentNode;if(!p)return;
   if(ok){n.classList.add(cmb>=5?'dance':'jump');sBoing()}else{if(m!=='sneeze')n.classList.add('shake');sBzz()}}
 function meSay(t,bad){var d=document.createElement('div');d.className='me'+(bad?' no':'');d.innerHTML=t;chat().appendChild(d)}
 
-var CURV='v239'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
+var CURV='v240'; /* версия содержания уроков: незаконченный урок, начатый на старой версии, начинается заново */
 function snap(){if(!L||!chat()||L.warm)return;st.cur={v:CURV,th:THX,k:L.k,si:si,run:L.run,html:chat().innerHTML,gained:gained,firstOk:firstOk,nTasks:nTasks,cmb:cmb};save()}
 function next(){
   setBar();ctl().innerHTML='';clearTimeout(timer);skipWait=null;
@@ -6493,7 +6493,12 @@ ainaFix=function(c){var x=c.ax,y=c.ay;if(!x||!qAt(x,y)||!qOpen(qAt(x,y))){x=QI.a
    Жители в тумане скрыты и не нажимаются. Закрытые кварталы — как раньше (свой туман с названием). */
 var RV_R=300,RV_S=.4;
 function rvPts(){var p=[];try{var h=tFind('house');if(h){var r=objRect(h);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2-20,r:175})}
-  CTASK.forEach(function(t){if(!cdone(t.id))return;var r=objRect(t);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2,r:Math.max(200,Math.min(300,Math.max(r.x2-r.x1,r.y2-r.y1)*.75))})})}catch(e){}return p}
+  CTASK.forEach(function(t){if(!cdone(t.id))return;var r=objRect(t);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2,r:Math.max(200,Math.min(300,Math.max(r.x2-r.x1,r.y2-r.y1)*.75))})})}catch(e){}/* v240: в новом квартале, где ещё ничего не построено, открыт круг у первой постройки */
+  try{QS.forEach(function(qq){var q=QI[qq[0]];if(!qOpen(q.id)||q.id==='aina'||qFull(q))return;var any=false,first=null;
+    CTASK.forEach(function(t){var r=objRect(t),cx=(r.x1+r.x2)/2,cy=(r.y1+r.y2)/2;if(qAt(cx,cy)!==q.id)return;if(cdone(t.id))any=true;
+      if(cavail(t)&&(!first||(t.cl||0)<(first.cl||0)))first=t});
+    if(!any&&first){var r=objRect(first);p.push({x:(r.x1+r.x2)/2,y:(r.y1+r.y2)/2,r:230})}})}catch(e){}
+  return p}
 function rvIn(x,y,P){for(var i=0;i<P.length;i++){if(Math.hypot(P[i].x-x,P[i].y-y)<P[i].r*.8)return true}return false}
 function reveal(){var sp=document.getElementById('csprites');if(!sp)return;var P=rvPts();
   var OY=(typeof PH==='number'?PH:380)+420,c=document.createElement('canvas'),W=CW,H=CH+OY;c.className='rvfog';c.width=Math.round(W*RV_S);c.height=Math.round(H*RV_S);
@@ -6513,10 +6518,10 @@ function reveal(){var sp=document.getElementById('csprites');if(!sp)return;var P
       for(var j=0;j<P.length;j++)if(Math.hypot(P[j].x-px,P[j].y-py)<P[j].r)return true}
     return false};
   /* v239: только домик Айны открыт (круг меньше), остальное в облаках; край окна — ровный венок облачных клубов */
-  var hard=function(px,py){if(py<ytop-30)return true;for(var i=0;i<OPEN.length;i++){var q=OPEN[i];if(inQ(q,px,py)&&FOGQ.indexOf(q)<0)return true}return false};
+  var hard=function(px,py){if(py<ytop-30){for(var i=0;i<OPEN.length;i++){var q=OPEN[i];if(q.y===ytop&&FOGQ.indexOf(q)<0&&px>=q.x-40&&px<=q.x+Q+40)return true}return false}for(var i=0;i<OPEN.length;i++){var q=OPEN[i];if(inQ(q,px,py)&&FOGQ.indexOf(q)<0)return true}return false};
   var holeD=function(px,py){var m=1e9;for(var j=0;j<P.length;j++){var d=Math.hypot(P[j].x-px,P[j].y-py)-P[j].r;if(d<m)m=d}return m};
   var C=[],k=0,SP=112;
-  for(var yy=ytop-20;yy<CH+160;yy+=SP*.82){var row=Math.round((yy-ytop)/SP);for(var xx=-120;xx<CW+160;xx+=SP){k++;
+  for(var yy=-ph-90;yy<CH+160;yy+=SP*.82){var row=Math.round((yy+ph)/SP);for(var xx=-120;xx<CW+160;xx+=SP){k++;
     var cx=xx+((k*37)%41)-20+(row%2?SP/2:0),cy=yy+((k*53)%37)-18,r=82+((k*29)%50),ok=!hard(cx,cy)&&holeD(cx,cy)>r*.55;
     if(ok)for(var a2=0;a2<8&&ok;a2++){var an=a2*Math.PI/4;if(hard(cx+Math.cos(an)*r*.4,cy+Math.sin(an)*r*.4))ok=false}
     if(ok)C.push([cx,cy,r])}}
